@@ -13,7 +13,11 @@
     "typescript"
   ],
   "managedLint": {
-    "exclude": [],
+    "exclude": [
+      "**/.serena/**",
+      "articles/**",
+      "public/**"
+    ],
     "routes": [
       {
         "config": "oxlint.config.ts",

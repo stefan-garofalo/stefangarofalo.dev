@@ -93,7 +93,7 @@ const capabilityPacks = {
 const agents = [
   {
     "name": "site",
-    "description": "Own implementation in the root Next.js site: app/, articles/, scripts/, benchmarks/, and root config. Defer wiki/ to the wiki specialist.",
+    "description": "Own implementation in the root Next.js site: app/, composition/, entities/, modules/, articles/, and root config. Defer wiki/ to the wiki specialist.",
     "ownedPaths": [
       "**/*"
     ],

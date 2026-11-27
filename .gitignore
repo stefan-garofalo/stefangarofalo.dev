@@ -7,7 +7,6 @@
 
 # testing
 /coverage
-/.artifacts/performance/ascii-canvas/
 
 # next.js
 /.next/

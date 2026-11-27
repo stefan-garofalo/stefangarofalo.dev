@@ -4,9 +4,6 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "perf:ascii": "pnpm build && node scripts/benchmark-ascii-canvas.mjs",
-    "perf:ascii:baseline": "pnpm build && node scripts/benchmark-ascii-canvas.mjs --update-baseline",
-    "perf:ascii:trace": "pnpm build && node scripts/benchmark-ascii-canvas.mjs --trace",
     "lint": "node \".agents/scripts/managed-lint-runner.mjs\"",
     "prepare": "node .agents/scripts/activate-git-hooks.mjs"
   },

@@ -4,7 +4,7 @@ Every project rule and every Pack rule. Read the row whose path or task trigger 
 
 | id | scope | path trigger | task trigger | tags | file |
 | --- | --- | --- | --- | --- | --- |
-| `site/canonical-article-source` | site | `articles/**`, `app/blog/**`, `app/rss/**`, `app/sitemap.ts`, `app/og/**`, `app/page.tsx`, `app/components/posts.tsx` | add, rename, or publish an article; change article frontmatter or how it reaches a public output | articles, seo | [site/canonical-article-source.md](site/canonical-article-source.md) |
+| `site/canonical-article-source` | site | `articles/**`, `entities/article/**`, `composition/routing/pages/**`, `app/blog/**`, `app/rss/**`, `app/sitemap.ts`, `app/og/**`, `app/page.tsx` | add, rename, or publish an article; change article frontmatter or how it reaches a public output | articles, seo | [site/canonical-article-source.md](site/canonical-article-source.md) |
 
 ## Pack rules
 

@@ -5,6 +5,11 @@
   "lint": {
     "scopes": [
       "."
+    ],
+    "exclude": [
+      "articles/**",
+      "public/**",
+      "**/.serena/**"
     ]
   },
   "packs": [
