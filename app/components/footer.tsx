@@ -1,55 +1,41 @@
-import { ShadowGradient } from './shadow-gradient'
+import { DitherName } from "./dither-name";
+import { ScrambleText } from "./scramble-text";
 
-export default function Footer() {
-  return (
-    <footer className="relative z-20 isolate flex items-center justify-between gap-6 border-t border-[var(--border)] pt-[30px] pb-10 text-xs text-[var(--text-secondary)] max-[767px]:flex-col max-[767px]:items-start">
-      <ShadowGradient
-        className="right-1/2 bottom-0 h-[220px] w-screen translate-x-1/2 max-[767px]:h-[184px]"
-        direction="to-top"
-      />
-      <ul className="relative z-20 m-0 flex list-none gap-[22px] p-0 max-[767px]:flex-wrap max-[767px]:gap-x-5 max-[767px]:gap-y-3">
-        <li>
-          <a
-            className="no-underline transition-colors hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[5px] focus-visible:outline-[var(--text-secondary)] motion-reduce:transition-none"
-            rel="noopener noreferrer"
-            target="_blank"
-            href="https://x.com/stefangarofalo"
-          >
-            x
-          </a>
-        </li>
-        <li>
-          <a
-            className="no-underline transition-colors hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[5px] focus-visible:outline-[var(--text-secondary)] motion-reduce:transition-none"
-            rel="noopener noreferrer"
-            target="_blank"
-            href="https://github.com/stefan-garofalo"
-          >
-            github
-          </a>
-        </li>
-        <li>
-          <a
-            className="no-underline transition-colors hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[5px] focus-visible:outline-[var(--text-secondary)] motion-reduce:transition-none"
-            rel="noopener noreferrer"
-            target="_blank"
-            href="https://www.linkedin.com/in/stefan-garofalo/"
-          >
-            linkedin
-          </a>
-        </li>
-        <li>
-          <a
-            className="no-underline transition-colors hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[5px] focus-visible:outline-[var(--text-secondary)] motion-reduce:transition-none"
-            href="/rss"
-          >
-            rss
-          </a>
-        </li>
+const links = [
+  { external: true, href: "https://x.com/stefangarofalo", label: "X" },
+  { external: true, href: "https://github.com/stefan-garofalo", label: "GitHub" },
+  { external: true, href: "https://www.linkedin.com/in/stefan-garofalo/", label: "LinkedIn" },
+  { external: false, href: "/rss", label: "RSS" },
+];
+
+const Footer = () => (
+  <footer className="relative mt-[calc(var(--pixel)*16)] bg-[var(--surface)]">
+    <span aria-hidden="true" className="dither-fringe dither-fringe-up bottom-full" />
+    <div className="frame pt-[clamp(48px,7vw,96px)] pb-[clamp(28px,3vw,40px)]">
+      <ul className="m-0 -ml-3 flex list-none flex-wrap gap-x-2 gap-y-2 p-0" data-dither-in="">
+        {links.map(({ external, href, label }) => (
+          <li key={href}>
+            <a
+              className="font-pixel inline-flex min-h-11 items-center px-3 text-[17px] text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+              href={href}
+              {...(external ? { rel: "noopener noreferrer", target: "_blank" } : {})}
+            >
+              <ScrambleText text={label} />
+            </a>
+          </li>
+        ))}
       </ul>
-      <p className="relative z-20 m-0">
-        © {new Date().getFullYear()} Stefan Garofalo
+      <DitherName text="Stefan Garofalo" />
+      <p
+        className="m-0 mt-6 text-[14px] text-[var(--text-secondary)]"
+        data-dither-in=""
+        data-dither-order="2"
+      >
+        © {new Date().getFullYear()} Stefan Garofalo. Writing on software engineering and
+        AI-assisted development.
       </p>
-    </footer>
-  )
-}
+    </div>
+  </footer>
+);
+
+export default Footer;

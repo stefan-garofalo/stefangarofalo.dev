@@ -1,58 +1,52 @@
-import {
-  AsciiRippleField,
-  type AsciiBackground,
-} from './ascii-ripple-field'
-import { ShadowGradient } from './shadow-gradient'
+import { DitherRouteMap } from "./dither-route-map";
 
-type ArticleRouteHeroProps = {
-  asciiBackground?: AsciiBackground
-  author: string
-  publishedAt: string
-  publishedLabel: string
-  seed: string
-  title: string
+interface ArticleRouteHeroProps {
+  author: string;
+  publishedAt: string;
+  publishedLabel: string;
+  seed: string;
+  title: string;
 }
 
-export function ArticleRouteHero({
-  asciiBackground = 'terrain',
+export const ArticleRouteHero = ({
   author,
   publishedAt,
   publishedLabel,
   seed,
   title,
-}: ArticleRouteHeroProps) {
-  return (
-    <header
-      className="relative isolate min-h-[calc(100lvh-72px)] overflow-hidden max-[767px]:min-h-[calc(100lvh-64px)]"
-      data-ascii-interaction-surface
-    >
-      <AsciiRippleField
-        background={asciiBackground}
-        className="h-[100lvh]"
-        seed={seed}
-        variant="workflow-route"
-      />
-      <div className="article-hero-bottom-scrim pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%]" />
-      <div className="absolute inset-x-0 bottom-[clamp(44px,7lvh,84px)] z-20 mx-auto w-full max-w-[1560px] px-[clamp(24px,3vw,48px)] max-[767px]:bottom-10 max-[767px]:px-5">
-        <div className="relative isolate max-w-[1040px]">
-          <ShadowGradient
-            className="-inset-y-12 -left-12 right-[18%] max-[767px]:-inset-y-8 max-[767px]:-left-5 max-[767px]:right-0"
-            direction="to-right"
-          />
-          <h1 className="relative z-20 m-0 max-w-[23ch] text-[clamp(38px,4.2vw,64px)] leading-[1.04] font-semibold tracking-[-0.065em] text-[var(--text-primary)] [font-family:var(--font-jetbrains-mono)] max-[767px]:max-w-[18ch] max-[767px]:text-[clamp(28px,8vw,38px)] max-[767px]:leading-[1.08]">
-            {title}
-          </h1>
-          <div className="relative z-20 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(12px,1vw,14px)] text-[var(--text-secondary)] [font-family:var(--font-jetbrains-mono)] max-[767px]:mt-4">
-            <p>By {author}</p>
-            <span aria-hidden="true">·</span>
-            <time dateTime={publishedAt}>{publishedLabel}</time>
-          </div>
-          <span
-            className="relative z-20 mt-7 block h-[3px] w-16 bg-[var(--accent)] max-[767px]:mt-5 max-[767px]:w-[52px]"
-            aria-hidden="true"
-          />
-        </div>
+}: ArticleRouteHeroProps) => (
+  <header
+    className="route-map-surface relative isolate -mt-[var(--nav-height)] flex min-h-[max(680px,100lvh)] flex-col justify-end overflow-hidden pt-[var(--nav-height)]"
+    data-dither-surface=""
+    data-under-nav=""
+  >
+    <DitherRouteMap seed={seed} />
+    <div className="frame relative z-20 pb-[clamp(40px,8vh,96px)]">
+      <div className="w-fit max-w-[min(100%,1080px)] cursor-auto">
+        <h1
+          className="m-0 max-w-[24ch] text-[clamp(34px,5vw,80px)] leading-[1] font-semibold tracking-[-0.045em] text-balance text-[var(--text-primary)]"
+          data-dither-hero=""
+          data-knockout=""
+        >
+          {title}
+        </h1>
+        <p
+          className="font-pixel m-0 mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-[var(--text-primary)]"
+          data-dither-hero=""
+          data-dither-order="1"
+          data-knockout=""
+        >
+          <span>By {author}</span>
+          <span aria-hidden="true" className="inline-block size-[6px] bg-[var(--accent)]" />
+          <time dateTime={publishedAt}>{publishedLabel}</time>
+        </p>
       </div>
-    </header>
-  )
-}
+    </div>
+    <p
+      className="font-pixel absolute right-[var(--frame)] bottom-[clamp(24px,4vh,44px)] z-20 m-0 text-[14px] text-[var(--text-secondary)] max-[767px]:hidden"
+      data-knockout=""
+    >
+      Click the map to reroute the agent.
+    </p>
+  </header>
+);

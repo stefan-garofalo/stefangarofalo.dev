@@ -4,7 +4,6 @@ title: Reliable agent workflows need state machines
 publishedAt: 2026-07-28
 summary: A Durable Workflow Graph combines state-machine transitions with actor-style gates so long-running skill workflows can resume from durable evidence and account for every required step.
 author: Stefan Garofalo
-asciiBackground: topography
 image: /images/reliable-agent-workflows-need-state-machines/article-hero-og.png
 ---
 

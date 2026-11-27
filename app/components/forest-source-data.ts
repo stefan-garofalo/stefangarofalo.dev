@@ -1,7 +1,12 @@
-export const FOREST_ASCII_WIDTH = 220
-export const FOREST_ASCII_HEIGHT = 66
+// The homepage forest: a 220x66 luminance map of a pine forest, stored as a
+// calibrated glyph ramp (see .agents/notes/ascii-forest-luminance.md). The
+// dithered scene decodes it into a texture and draws every tree from it.
+export const FOREST_SOURCE_WIDTH = 220;
+export const FOREST_SOURCE_HEIGHT = 66;
+// Dark-to-bright order measured against the reference photograph.
+const FOREST_SOURCE_RAMP = " .,:;i1tIl|!+~=<>*#MW&%@$█▓▒░☺☻♥♦♣♠";
 
-export const FOREST_ASCII = `
+const FOREST_SOURCE = `
 ☺☻☺☺☺☺☺☺☺@=$☺☻☻☺☺%☺☺☺☺☻☻░$*▒☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺█☺☺☺☺☺☺☺☺☺▓>☺☺☺☺☺☺☺☺☺☺☺☺%☺☺☻☻▓*█░☺☺☺☺☺░░░░░░░░░░░░░░░░░░░░░☺☺☺☺☻☻♥♥♥♥☺☺☻♥♦♦♦♣♣♣♣♣♦♦♥♥☻☻☻☺☺☺░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░☺☺░☺☺░☺░░░☻♥♦☻☺░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 ▒☺☻☻☻☻☻☻█*+=$☻☻☺@>▓☻☻☻☻█░W=$$☻☻☻☻☻☻☻☻☻☻☻☻☻☻☻☻☻☻M<▓☻☻☻☻☻☻☻▒&<%░☻☻☻☻☺☺☻☻☺$<░☻☻☻W=>▒☺☺☺☺☺☺☺☺☺☺☺☺☺░░░░░▓☺☺░░░░☺☺░░☺░☺░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░☺☺☺☺☺░☺☺☺♥♦♠♠♠♣♦♥♥☻☺☺☺☺☺☺░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░
 MM☻☻☺░☻*%W!~&▓☺@&>@▓☻☻☻☻$<<#░☻☻☻▓☻☻☻☻☻☻☻☻☻☻☻☻☻▓*~@☺☻☻☻☻☻☺@><W█☻☻☻☻☻☻☻☻▒W>M☺☻▒&~*&☺W▒☻☻☺☺☺☺☺☺☺☺☺☺☺☺▒*%☺☺☺☺☺☺☺░▒☺☺☺☺☺☺░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☺☻☻☻☻♥♥♥♥♥♦♥♦♥♥☻☻☻☻☺☺☺☺☺☺░░░░░░░░░░░░░☺☻♥♦☻░░░░░
@@ -68,6 +73,21 @@ iI1t,:+t,I:.,;   .:  ..,:tlt1;l~:>1<;..Il1  .;,Ii  1:;iili!I!.,+1l, II~=<l ~~,, 
 :  ,,,..           ., , .,.:...1 ,,i. ..,.i+~l:i..,i11i|I+=*t ,..   :,      .,i,  :.  ,  ...     .  ,,.i;: :ii;i.:Ii1:1l1:    .:: ..;.. ,...    .:1i .    ..... .,,.  .:.i,      .  1l1::i,i,i,i,i ... ..,11;;IilIt ,,      
 ..   . . .  .   ;::,,      ....I!i::1;    .lt;,. ;|l.:i|!~t:.   .;i:  .iI;.:!ti:.;lt.      .tiI,,.  II       .   .. :. ,:i        .;..  . ..  .::..,;i..      ,    .. ,,.;,      <!,   ;=;+I,.  . .  . ,i,.tl|....t>I  t    
       .      :t.   :.1,i,.  ;i;t ,.,   .t=+!+1:;t+<>:I1t;1|=<I  .    ,.  ,i..:1;,:i1i,;     ; .,,  .,,                  .:  . .       .. .,:::i,i1;.., .:.,   ,    .  ...;.       lt;t; lII,~;. ;.. ..+lit1,,: i, ,,  . .,  
-`
+`;
 
-export const FOREST_ASCII_LINES = FOREST_ASCII.slice(1, -1).split('\n')
+const FOREST_SOURCE_LINES = FOREST_SOURCE.slice(1, -1).split("\n");
+
+// One byte of luminance per source cell, row by row, 0 = darkest.
+export const decodeForestLuminance = () => {
+  const bytes = new Uint8Array(FOREST_SOURCE_WIDTH * FOREST_SOURCE_HEIGHT);
+  const last = FOREST_SOURCE_RAMP.length - 1;
+  for (const [row, line] of FOREST_SOURCE_LINES.entries()) {
+    const glyphs = [...line];
+    for (let column = 0; column < FOREST_SOURCE_WIDTH; column += 1) {
+      const index = FOREST_SOURCE_RAMP.indexOf(glyphs[column] ?? " ");
+      const luminance = index === -1 ? 0.5 : index / last;
+      bytes[row * FOREST_SOURCE_WIDTH + column] = Math.round(luminance * 255);
+    }
+  }
+  return bytes;
+};
