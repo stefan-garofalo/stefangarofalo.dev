@@ -210,10 +210,22 @@ export const ParticleText = ({ text }: ParticleTextProps) => {
       footer.addEventListener("pointermove", handleMove);
       footer.addEventListener("pointerleave", handleLeave);
     };
-    void begin();
+    // The footer sits far below the fold: its particles are sampled only once
+    // it nears the viewport, not while the page loads.
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          near.disconnect();
+          void begin();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    near.observe(wrapper);
 
     return () => {
       disposed = true;
+      near.disconnect();
       cancelAnimationFrame(animationFrame);
       observer.disconnect();
       resizeObserver.disconnect();

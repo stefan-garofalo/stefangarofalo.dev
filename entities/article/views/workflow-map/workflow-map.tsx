@@ -457,7 +457,13 @@ export const WorkflowMap = ({ className = "", mode = "hero", seed }: WorkflowMap
       knockTimer = window.setTimeout(applyKnockout, 60);
     };
 
+    // A preview card builds its map only once it scrolls into view, so the
+    // cards below the hero cost nothing while the page loads.
+    let armed = isHero;
     const layout = () => {
+      if (!armed) {
+        return;
+      }
       const bounds = container.getBoundingClientRect();
       if (bounds.width < 1 || bounds.height < 1) {
         return;
@@ -613,6 +619,10 @@ export const WorkflowMap = ({ className = "", mode = "hero", seed }: WorkflowMap
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && !armed) {
+        armed = true;
+        layout();
+      }
       if (visible) {
         start();
       } else {
@@ -641,11 +651,16 @@ export const WorkflowMap = ({ className = "", mode = "hero", seed }: WorkflowMap
     };
     void fontsReady();
 
-    layout();
-    start();
+    // The hero lays out in a task of its own, apart from the task that runs
+    // every effect after hydration.
+    const firstLayout = window.setTimeout(() => {
+      layout();
+      start();
+    }, 0);
 
     return () => {
       stop();
+      window.clearTimeout(firstLayout);
       window.clearTimeout(resizeTimer);
       window.clearTimeout(knockTimer);
       document.removeEventListener("transitionend", settle);
