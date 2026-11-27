@@ -93,7 +93,7 @@ export const ThemeToggle = () => {
     >
       <svg
         aria-hidden="true"
-        className="theme-only-dark pixel-svg text-[var(--accent)]"
+        className="theme-only-dark pixel-svg"
         height="18"
         viewBox="0 0 12 12"
         width="18"
@@ -105,7 +105,7 @@ export const ThemeToggle = () => {
       </svg>
       <svg
         aria-hidden="true"
-        className="theme-only-light pixel-svg text-[var(--accent)]"
+        className="theme-only-light pixel-svg"
         height="18"
         viewBox="0 0 12 12"
         width="18"
