@@ -23,7 +23,7 @@ export const Navbar = () => (
       </Link>
       <div className="flex items-center gap-2 text-[14px]">
         <Link
-          className="font-pixel px-3 py-2 text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+          className="font-pixel px-3 py-2 text-[var(--text-primary)] no-underline transition-colors hover-invert"
           data-knockout=""
           href="/#articles"
         >

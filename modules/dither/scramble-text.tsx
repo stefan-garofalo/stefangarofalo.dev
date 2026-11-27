@@ -63,14 +63,26 @@ export const ScrambleText = ({ text }: ScrambleTextProps) => {
       }
     });
     observer.observe(visual);
-    trigger.addEventListener("pointerenter", play);
-    trigger.addEventListener("focus", play);
+    // A tap fires pointerenter and focus too; replay only for a hovering mouse
+    // or keyboard focus, so touch never triggers the hover effect.
+    const handleEnter = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        play();
+      }
+    };
+    const handleFocus = () => {
+      if (trigger.matches(":focus-visible")) {
+        play();
+      }
+    };
+    trigger.addEventListener("pointerenter", handleEnter);
+    trigger.addEventListener("focus", handleFocus);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      trigger.removeEventListener("pointerenter", play);
-      trigger.removeEventListener("focus", play);
+      trigger.removeEventListener("pointerenter", handleEnter);
+      trigger.removeEventListener("focus", handleFocus);
       settle();
     };
   }, [text]);

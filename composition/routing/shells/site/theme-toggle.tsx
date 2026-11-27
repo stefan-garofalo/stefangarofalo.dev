@@ -85,7 +85,7 @@ export const ThemeToggle = () => {
   return (
     <button
       aria-label={label}
-      className="font-pixel inline-flex h-10 cursor-pointer items-center gap-2 border-0 bg-transparent px-3 text-[14px] text-[var(--text-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] active:translate-y-[3px]"
+      className="font-pixel inline-flex h-10 cursor-pointer items-center gap-2 border-0 bg-transparent px-3 text-[14px] text-[var(--text-primary)] transition-colors hover-invert active:translate-y-[3px]"
       data-knockout=""
       onClick={toggleTheme}
       title={label}

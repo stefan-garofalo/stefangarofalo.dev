@@ -140,6 +140,7 @@
 
 html {
   min-width: 320px;
+  -webkit-tap-highlight-color: transparent;
   color-scheme: dark;
   background: var(--background);
   scroll-padding-top: calc(var(--nav-height) + 24px);
@@ -341,10 +342,6 @@ html:not([data-theme="light"]) .theme-only-light {
   opacity: 0.4;
 }
 
-.pixel-button:hover {
-  background: var(--glow-3);
-}
-
 .pixel-button:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: calc(var(--pixel) * -2);
@@ -358,10 +355,6 @@ html:not([data-theme="light"]) .theme-only-light {
   transition: transform 220ms steps(3);
 }
 
-.pixel-button:hover .pixel-button-arrow {
-  transform: translateY(var(--pixel));
-}
-
 .pixel-link,
 .prose a:not(.anchor) {
   text-decoration-line: underline;
@@ -371,13 +364,6 @@ html:not([data-theme="light"]) .theme-only-light {
   transition:
     color 160ms steps(2),
     background-color 160ms steps(2);
-}
-
-.pixel-link:hover,
-.prose a:not(.anchor):hover {
-  color: var(--accent-ink);
-  background: var(--accent);
-  text-decoration-color: transparent;
 }
 
 /* ---------- Living layers ---------- */
@@ -451,12 +437,10 @@ body > footer {
   transition: outline-color 160ms steps(2);
 }
 
-.post-card:hover .post-card-map,
 .post-card:focus-visible .post-card-map {
   transform: translate(calc(var(--pixel) * -2), calc(var(--pixel) * -2));
 }
 
-.post-card:hover .post-card-map::after,
 .post-card:focus-visible .post-card-map::after {
   outline-color: var(--text-primary);
 }
@@ -469,7 +453,6 @@ body > footer {
     background-color 160ms steps(2);
 }
 
-.post-card:hover .post-card-cta,
 .post-card:focus-visible .post-card-cta {
   color: var(--accent-ink);
   background: var(--accent);
@@ -785,11 +768,6 @@ html.js.dither-fallback [data-dither-in] {
   text-decoration: none;
 }
 
-.anchor:hover,
-.prose *:hover > .anchor {
-  visibility: visible;
-}
-
 .prose pre {
   overflow-x: auto;
   padding: 16px 18px;
@@ -964,5 +942,44 @@ input[type="email"] {
     mask-image: none !important;
     transform: none !important;
     animation: none !important;
+  }
+}
+
+/* ---------- Hover: only for a precise pointer that can hover ----------
+   Touch browsers fake :hover on tap and leave it stuck, so every hover style
+   lives behind this query. */
+@media (hover: hover) and (pointer: fine) {
+  .pixel-button:hover {
+    background: var(--glow-3);
+  }
+
+  .pixel-button:hover .pixel-button-arrow {
+    transform: translateY(var(--pixel));
+  }
+
+  .pixel-link:hover,
+  .prose a:not(.anchor):hover,
+  .hover-invert:hover {
+    color: var(--accent-ink);
+    background: var(--accent);
+    text-decoration-color: transparent;
+  }
+
+  .post-card:hover .post-card-map {
+    transform: translate(calc(var(--pixel) * -2), calc(var(--pixel) * -2));
+  }
+
+  .post-card:hover .post-card-map::after {
+    outline-color: var(--text-primary);
+  }
+
+  .post-card:hover .post-card-cta {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+
+  .anchor:hover,
+  .prose *:hover > .anchor {
+    visibility: visible;
   }
 }

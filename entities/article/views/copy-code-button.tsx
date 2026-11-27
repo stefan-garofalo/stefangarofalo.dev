@@ -74,7 +74,7 @@ export const CopyCodeButton = () => {
   return (
     <button
       aria-label={LABELS[status].announcement}
-      className="font-pixel absolute right-2 top-2 bg-[var(--surface-strong)] px-2.5 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] active:translate-y-px"
+      className="font-pixel absolute right-2 top-2 bg-[var(--surface-strong)] px-2.5 py-1 text-xs text-[var(--text-secondary)] transition-colors hover-invert active:translate-y-px"
       onClick={handleCopy}
       type="button"
     >

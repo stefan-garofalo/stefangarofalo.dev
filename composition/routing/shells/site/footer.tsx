@@ -15,7 +15,7 @@ export const Footer = () => (
         {links.map(({ external, href, label }) => (
           <li key={href}>
             <a
-              className="font-pixel inline-flex min-h-11 items-center px-3 text-[17px] text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+              className="font-pixel inline-flex min-h-11 items-center px-3 text-[17px] text-[var(--text-primary)] no-underline transition-colors hover-invert"
               href={href}
               {...(external ? { rel: "noopener noreferrer", target: "_blank" } : {})}
             >
