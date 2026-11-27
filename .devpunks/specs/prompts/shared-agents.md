@@ -3,56 +3,70 @@
 Target file: `.agents/AGENTS.md`
 Scope: `shared`
 Workspace: `.agents`
-Seed mode: `copied`
+
+This prompt spec is a Built Artifact. `hi update` renders it again from Project settings and the Recorded Shape. Do not edit it.
+
+`.agents/AGENTS.md` is the shared prompt. It is a Copied Artifact from the Registry: do not edit it. This spec gives the house structure that each root, docs, and workspace `AGENTS.md` follows.
 
 ## House structure
 
 - Start with one `## <Scope> Guidance` heading.
-- Put one `Primary skills here: ...` line near the top.
-- Never put phase skills in scoped `AGENTS.md` primary-skill lines. Keep `finder-phase`, `requirements-phase`, `design-phase`, `delivery-phase`, `debugging-phase`, `review-phase`, `resolve-debt-phase`, and `docs-ingest-phase` as global orchestration entrypoints only.
-- Follow with one short paragraph defining the scope boundary: what belongs here vs elsewhere.
-- Treat every authored `AGENTS.md` file as the neutral source of truth and create a sibling `CLAUDE.md` symlink mirror that points to it.
-- Add `opensrc` / source-inspection guidance only when this scope actually needs it.
-- Add portless guidance only to the root/handoff, or to a scoped prompt that directly owns local URL, origin, callback, CORS, or proxy configuration.
-- End with the docs-update rule when work in this scope changes setup, workflow, contracts, or non-obvious behavior.
-- Add extra focused sections only when the detected scope truly needs them.
+- Put one `## Skills` table near the top with one exact task trigger per selected skill and its installed `SKILL.md` path.
+- Keep `business-finder`, `functional-finder`, and lifecycle phases as global orchestration entrypoints, not scoped table rows.
+- Follow with one short paragraph that defines the scope boundary: what belongs here and what belongs elsewhere.
+- Treat every authored `AGENTS.md` file as the neutral source of truth, with a sibling `CLAUDE.md` symlink that points to it.
+- Add `opensrc` source-inspection guidance only when the scope needs it.
+- Add portless guidance only to the root prompt, or to a scoped prompt that directly owns local URL, origin, callback, CORS, or proxy configuration.
+- End with the docs-update rule when work in the scope changes setup, workflow, contracts, or non-obvious behavior.
+- Add extra focused sections only when the scope truly needs them.
 
-## Selected packs
+## Default Packs
 
+- `core`
+- `debug`
 - `docs`
+- `planning`
 - `quality`
+- `requirements`
 - `research`
 - `subagents`
 
 ## Primary skills
 
-- `autoreview`
-- `codebase-design`
-- `docs-ingest-phase`
-- `docs-onboarding`
-- `improve-codebase-architecture`
-- `parallel-research`
-- `prototype`
-- `review`
-- `review-phase`
-- `simplify`
-- `swarm-planner`
-- `tdd`
-- `writing-beats`
-- `writing-fragments`
-- `writing-great-skills`
-- `writing-shape`
-
-## Source inspection
-
-- No arbitrary concrete `opensrc` repositories are invented by scaffold.
-- During post-scaffold setup, decide which detected core libraries materially affect prompt or lint authoring, then read any matching `opensrc/<package>.md` guide before running `opensrc path --cwd . <package>` or `opensrc path owner/repo`.
+- `brainstorm`: `skills/brainstorm/SKILL.md`
+- `codebase-design`: `skills/codebase-design/SKILL.md`
+- `create-architecture`: `skills/create-architecture/SKILL.md`
+- `create-plan`: `skills/create-plan/SKILL.md`
+- `create-spec`: `skills/create-spec/SKILL.md`
+- `debug-agent`: `skills/debug-agent/SKILL.md`
+- `docs-onboarding`: `skills/docs-onboarding/SKILL.md`
+- `domain-modeling`: `skills/domain-modeling/SKILL.md`
+- `flow-lenses`: `skills/flow-lenses/SKILL.md`
+- `goalify`: `skills/goalify/SKILL.md`
+- `grilling`: `skills/grilling/SKILL.md`
+- `handoff`: `skills/handoff/SKILL.md`
+- `implement-spec`: `skills/implement-spec/SKILL.md`
+- `improve-codebase-architecture`: `skills/improve-codebase-architecture/SKILL.md`
+- `make-tsuite`: `skills/make-tsuite/SKILL.md`
+- `opensrc`: `skills/opensrc/SKILL.md`
+- `parallel-research`: `skills/parallel-research/SKILL.md`
+- `prototype`: `skills/prototype/SKILL.md`
+- `repo-asset-management`: `skills/repo-asset-management/SKILL.md`
+- `requirements-grill`: `skills/requirements-grill/SKILL.md`
+- `rule-authoring`: `skills/rule-authoring/SKILL.md`
+- `simplify`: `skills/simplify/SKILL.md`
+- `swarm-planner`: `skills/swarm-planner/SKILL.md`
+- `tdd`: `skills/tdd/SKILL.md`
+- `wayfinder`: `skills/wayfinder/SKILL.md`
+- `write-backlog`: `skills/write-backlog/SKILL.md`
+- `write-graph-based-skills`: `skills/write-graph-based-skills/SKILL.md`
+- `writing-beats`: `skills/writing-beats/SKILL.md`
+- `writing-for-agents`: `skills/writing-for-agents/SKILL.md`
+- `writing-fragments`: `skills/writing-fragments/SKILL.md`
+- `writing-shape`: `skills/writing-shape/SKILL.md`
 
 ## Authoring guidance
 
-- Keep the final prompt concise, imperative, and scope-first.
-- For scoped prompts, preserve this order: heading, `Primary skills here`, scope boundary, optional `opensrc`, docs update rule.
-- Keep phase skills out of every scoped `AGENTS.md`; invoke phases from the parent goal/handoff flow instead.
-- Route broader monorepo concerns back to the root prompt instead of repeating them in every scope.
-- If a seed prompt exists in the source repo, preserve repo-specific constraints while reconciling them with the detected pack set.
-- Keep `$docs-ingest-phase` invocation in prompt files, not in generated docs pages.
+- Activate `writing-for-agents`, then `rule-authoring`, before you write a scoped `AGENTS.md` or maintain `.agents/rules/index.md`. Keep detailed patterns in granular rule files.
+- Keep repository-local coding standards in docs and workspace prompts, not in the shared prompt.
+- Keep phase skills and Finder wrappers out of every scoped `AGENTS.md`. Finder wrappers require explicit human invocation; other phases run from the parent goal or handoff.

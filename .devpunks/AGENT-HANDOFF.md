@@ -1,202 +1,84 @@
 # Agent Handoff
 
-You are continuing a `hi scaffold` run.
+`hi` installed Registry Items from the Registry into this repository. This file tells you what the installer wrote and what you must do next.
 
-## What was scaffolded
+This file is a Built Artifact. `hi update` renders it again from Project settings and the Recorded Shape. Do not edit it.
 
-- Final root/docs/workspace prompt files were not written yet.
-- Shared global prompt scaffolding under `.agents/`.
-- Prompt specs under `.devpunks/specs/prompts/`.
-- Selected lint asset specs under `.devpunks/specs/lint/`.
-- Source guide cards under `opensrc/` when detected packages need `opensrc` context.
-- Subagent manifest scaffolding/specs under `.agents/subagents/` and `.devpunks/specs/subagents/`.
-- Scaffold manifest at `.devpunks/scaffold-manifest.json`.
-- Required tools source at `.devpunks/settings.json`.
-- Tool bootstrap: `agent-browser` was already present.
-- Tool bootstrap: `clawpatch` was already present.
-- Tool bootstrap: `debug-agent` was already present.
-- Tool bootstrap: `opensrc` was already present.
-- Tool bootstrap: `portless` was already present.
-- Tool bootstrap: `skills` was already present.
-- Tool bootstrap: `stack` was already present.
+## Managed Artifacts
 
-## Repo shape
+- Copied Artifact: the installer writes it verbatim from a Registry Item. `hi update` overwrites it. Do not edit it.
+- Built Artifact: the installer renders it from a Registry Item template, Project settings, and the Recorded Shape. `hi update` renders it again. Do not edit it. To change it, change `.devpunks/settings.json`, then run `hi update`.
+- Authored Artifact: the installer writes it only when it is absent. The installer never compares or overwrites it after that. You own it.
+- `.devpunks/installed.json` is the Installed Record. Only the installer writes it. Do not edit it.
 
-- Repo shape mode: `auto`
-- Effective monorepo: `yes`
-- Detected technologies: `nextjs`, `react`
-- Final packs: `debug`, `docs`, `frontend`, `nextjs`, `planning`, `quality`, `react`, `requirements`, `research`, `subagents`, `typescript`
+## Installed Packs
 
-## Pre-existing skills
+| Pack | Skills |
+| --- | --- |
+| `core` | (none) |
+| `debug` | `bug-discovery-phase`, `bug-resolution-phase`, `debug-agent`, `debugging-phase` |
+| `docs` | `docs-ingest-phase`, `docs-onboarding`, `rule-authoring`, `write-graph-based-skills`, `writing-beats`, `writing-for-agents`, `writing-fragments`, `writing-shape` |
+| `frontend` | `agent-browser`, `animate`, `brandkit`, `break-ui`, `design-phase`, `design-taste-frontend`, `emil-design-eng`, `find-animation-opportunities`, `frontend-domain-structure`, `image-to-code`, `imagegen-frontend-mobile`, `imagegen-frontend-web`, `mobile-native`, `prototype-variants`, `review-animations` |
+| `nextjs` | `next-best-practices`, `next-cache-components` |
+| `planning` | `business-finder`, `create-architecture`, `create-plan`, `create-spec`, `delivery-phase`, `finder-phase`, `functional-finder`, `goalify`, `grilling`, `handoff`, `implement-spec`, `opensrc`, `orchestrator-phase`, `prototype-phase`, `repo-asset-management`, `resolve-debt-phase`, `review-phase`, `wayfinder` |
+| `quality` | `codebase-design`, `make-tsuite`, `simplify`, `tdd` |
+| `react` | `async-react-patterns`, `react-doctor`, `vercel-composition-patterns`, `vercel-react-best-practices` |
+| `requirements` | `brainstorm`, `domain-modeling`, `flow-lenses`, `repo-asset-management`, `requirements-grill`, `requirements-phase`, `write-backlog` |
+| `research` | `improve-codebase-architecture`, `parallel-research`, `prototype` |
+| `shadcn` | `shadcn` |
+| `subagents` | `swarm-planner` |
+| `typescript` | `model-checking`, `quality-types` |
 
-- Scaffold commands do not detect overlapping skills; the follow-up agent owns reconciliation.
-- Inspect `.agents/skills`, `.claude/skills`, `.codex/skills`, `.cursor/skills`, and `.opencode/skills`.
-- If `.devpunks/pre-existing-skills` exists, inspect it as blind pre-command evidence.
-- Exact canonical directory id/name overlap keeps the HI baseline skill active. Archive local evidence under `.devpunks/replaced-skills/<skill-id>/...`, then remove active local copies or mirrors.
-- Preserve non-overlapping local skills and expose them through harness mirrors or symlinks.
-- Use `hi report` when archived local knowledge should be proposed for HI baseline integration. Semantic overlap belongs there, not command runtime.
+To change the Packs, run `hi init` again or edit `packs` in `.devpunks/settings.json`. Then run `hi update`.
 
-## Required next actions
+## Software Scopes
 
-1. Read `.devpunks/scaffold-manifest.json` first for the full pack/spec metadata.
-2. Use the prompt spec files to author final prompt files. Do not treat the spec files as final prompt bodies.
-3. Use the root prompt spec criteria to author root `AGENTS.md` from real repo evidence: surface map, workflow routing, cross-surface contract rules, validation routing, then short source/URL/docs rules. Do not add a root `Primary skills here` line.
-3a. Read `.devpunks/settings.json` and confirm listed required tools such as `skills`, `portless`, `opensrc`, and `agent-browser` are actually available before deeper repo work.
-3b. Author scoped `AGENTS.md` files with `Primary skills here` lines for local defaults only. Never put phase skills in scoped primary-skill lines; keep them as workflow entrypoints invoked from the parent goal/handoff flow.
-4. Because this repo is in monorepo mode, create scoped prompt files for the root, docs scope when present, and each relevant app/package scope.
-5. Author every root/docs/workspace `AGENTS.md` file as the neutral prompt source of truth and create a sibling `CLAUDE.md` symlink mirror beside each one instead of maintaining duplicated prompt bodies.
-6. Keep `.agents/AGENTS.md` as the shared global guidance source behind the scoped prompt tree; `.claude/CLAUDE.md` should stay a symlink mirror of that neutral file.
-7. Keep portless as the repo-wide local URL baseline: prefer stable local subdomains over raw localhost ports where env examples, endpoint constants, callback URLs, allowed origins, CORS, or app-to-app proxy targets are configured.
-8. Inspect the applied Oxlint configs and lint asset specs. Scaffold creates or patches nearest package/app configs and adds missing lint dev dependencies; preserve local policy when making follow-up edits.
-9. Keep `.agents/hooks/` as the neutral hook source of truth; harness hook mirrors should point back to it.
-10. Before relying on subagents, verify the active harness global/project settings enable subagent execution, then verify `.agents/subagents/manifest.mjs` and the selected specialist's owned paths, guidance files, and skills. Repair settings/setup or execute locally when the guard fails.
-11. Use `.agents/scripts/sync-subagents.mjs` to regenerate harness-native agents, hook mirrors, shared prompt mirrors, and the `.claude/skills` compatibility mirror when the neutral manifest changes.
-12. Populate or reconcile `.agents/subagents/manifest.mjs` using both the manifest spec JSON and the manifest prompt markdown.
-13. Adjust owned paths and guidance file references in the subagent manifest to match the real repo layout. Monorepo vs single-repo shape affects these paths.
-14. Before authoring final prompts or implementation plans, identify the core detected libraries whose source behavior matters. If an `opensrc/<package>.md` guide exists for a package, read that card first, then run its `opensrc path --cwd . <package>` command or fallback repository lookup.
-15. Inspect the returned checkout paths. Clone the major framework/runtime libraries you will reason about; do not clone every dependency mechanically.
+- `.`
 
-## Shared core files
+## Recorded Shape
 
-- `.agents/AGENTS.md`
+- Monorepo: `yes`
+- Wiki root: `wiki`
 
-## Skill files
+## Prompt specs
 
-- `.agents/skills/agent-browser`
-- `.agents/skills/async-react-patterns`
-- `.agents/skills/autoreview`
-- `.agents/skills/bug-discovery-phase`
-- `.agents/skills/bug-resolution-phase`
-- `.agents/skills/codebase-design`
-- `.agents/skills/create-plan`
-- `.agents/skills/create-spec`
-- `.agents/skills/debug-agent`
-- `.agents/skills/debugging-phase`
-- `.agents/skills/delivery-phase`
-- `.agents/skills/design-phase`
-- `.agents/skills/design-taste-frontend`
-- `.agents/skills/docs-ingest-phase`
-- `.agents/skills/docs-onboarding`
-- `.agents/skills/finder-phase`
-- `.agents/skills/frontend-domain-structure`
-- `.agents/skills/goalify`
-- `.agents/skills/grilling`
-- `.agents/skills/handoff`
-- `.agents/skills/imagegen-frontend-mobile`
-- `.agents/skills/imagegen-frontend-web`
-- `.agents/skills/implement-spec`
-- `.agents/skills/improve-codebase-architecture`
-- `.agents/skills/next-best-practices`
-- `.agents/skills/next-cache-components`
-- `.agents/skills/parallel-research`
-- `.agents/skills/prototype`
-- `.agents/skills/quality-types`
-- `.agents/skills/react-doctor`
-- `.agents/skills/repo-asset-management`
-- `.agents/skills/requirements-grill`
-- `.agents/skills/requirements-phase`
-- `.agents/skills/resolve-debt-phase`
-- `.agents/skills/review`
-- `.agents/skills/review-phase`
-- `.agents/skills/simplify`
-- `.agents/skills/stack`
-- `.agents/skills/swarm-planner`
-- `.agents/skills/tdd`
-- `.agents/skills/vercel-composition-patterns`
-- `.agents/skills/vercel-react-best-practices`
-- `.agents/skills/wayfinder`
-- `.agents/skills/write-backlog`
-- `.agents/skills/writing-beats`
-- `.agents/skills/writing-fragments`
-- `.agents/skills/writing-great-skills`
-- `.agents/skills/writing-shape`
+Each prompt spec is a Built Artifact. A prompt spec is an instruction, not a final prompt. Write each target `AGENTS.md` from its prompt spec and from real repository evidence. Use the house structure in `.devpunks/specs/prompts/shared-agents.md` for each target.
 
-## Prompt spec files
+| Prompt spec | Target |
+| --- | --- |
+| `.devpunks/specs/prompts/root.md` | `AGENTS.md` |
 
-- `.devpunks/specs/prompts/root.md`
-- `.devpunks/specs/prompts/shared-agents.md`
-- `.devpunks/specs/prompts/wiki/prompt.md`
+## TypeScript semantic reads in Codex
 
-## Lint spec files
+- `hi update` registers one Typegraph server per Compiler Project in `.codex/config.toml`, named `typegraph_<project>`. Use the server whose `TYPEGRAPH_TSCONFIG` owns the file.
+- Each server exposes five reads: `ts_find_symbol`, `ts_definition`, `ts_references`, `ts_type_info`, `ts_module_exports`. They are always approved.
+- Answers reflect source edits on disk. After a tsconfig, dependency, or branch change, start a new Codex session.
+- Semantic reads never replace format, lint, or typecheck evidence.
 
-- `.devpunks/specs/lint/README.md`
-- `.devpunks/specs/lint/assets.json`
-- `.devpunks/specs/lint/selection.json`
+## Pack rules
 
-## Source guide files
+- A Pack rule is a Built Artifact in `.agents/rules/packs/`. `hi update` owns that folder: it writes each Pack rule again and removes a Pack rule that no installed Pack Builds. Do not edit a Pack rule.
+- Put each project rule in a different folder, `.agents/rules/<scope>/`. Never use `packs/` as a project rule scope.
+- Add one row for each Pack rule below to `.agents/rules/index.md`. Use the values as written. Remove the row of a Pack rule that this list no longer shows.
 
-- `opensrc/README.md`
-- `opensrc/nextjs.md`
-- `opensrc/react.md`
+- No installed Pack has a rule.
 
-## Subagent files
+## Project Skills
 
-- `.agents/subagents/manifest.mjs`
-- `.agents/subagents/manifest.prompt.md`
-- `.devpunks/specs/subagents/manifest-spec.json`
+- A skill under `.agents/skills/<id>` that no Registry Item provides is a Project Skill. A Project Skill is an Authored Artifact.
+- The installer never removes, compares, or overwrites a Project Skill.
+- If a Registry Item provides a skill with the same id, the installer renames the Project Skill directory to `[DEPRECATED] <id>` and installs the Registry skill. The `hi update` report shows each rename.
+- For each `[DEPRECATED] <id>` directory, move the useful content into a Project Skill with a new id, or delete the directory.
 
-## Script files
+## Next steps
 
-- `.agents/scripts/harness-projection/adapters/claude.mjs`
-- `.agents/scripts/harness-projection/adapters/codex.mjs`
-- `.agents/scripts/harness-projection/adapters/cursor.mjs`
-- `.agents/scripts/harness-projection/adapters/opencode.mjs`
-- `.agents/scripts/harness-projection/apply.mjs`
-- `.agents/scripts/harness-projection/core.mjs`
-- `.agents/scripts/sync-subagents.mjs`
-
-## Hook files
-
-- `.agents/hooks/format-edited-file.mjs`
-- `.agents/hooks/scaffold-update-check.mjs`
-
-## Harness files
-
-- `.claude/CLAUDE.md`
-- `.claude/agents/backlog-shaper.md`
-- `.claude/agents/code-review.md`
-- `.claude/agents/plan-reviewer.md`
-- `.claude/agents/planning-discovery.md`
-- `.claude/agents/requirements-synthesizer.md`
-- `.claude/agents/spec-reviewer.md`
-- `.claude/agents/wiki.md`
-- `.claude/hooks/format-edited-file.mjs`
-- `.claude/hooks/scaffold-update-check.mjs`
-- `.claude/settings.json`
-- `.claude/skills`
-- `.codex/AGENTS.md`
-- `.codex/agents/backlog-shaper.toml`
-- `.codex/agents/code-review.toml`
-- `.codex/agents/plan-reviewer.toml`
-- `.codex/agents/planning-discovery.toml`
-- `.codex/agents/requirements-synthesizer.toml`
-- `.codex/agents/spec-reviewer.toml`
-- `.codex/agents/wiki.toml`
-- `.codex/config.toml`
-- `.codex/hooks/format-edited-file.mjs`
-- `.codex/hooks/scaffold-update-check.mjs`
-- `.cursor/agents/backlog-shaper.md`
-- `.cursor/agents/code-review.md`
-- `.cursor/agents/plan-reviewer.md`
-- `.cursor/agents/planning-discovery.md`
-- `.cursor/agents/requirements-synthesizer.md`
-- `.cursor/agents/spec-reviewer.md`
-- `.cursor/agents/wiki.md`
-- `.cursor/hooks.json`
-- `.cursor/hooks/format-edited-file.mjs`
-- `.cursor/hooks/scaffold-update-check.mjs`
-- `.opencode/AGENTS.md`
-- `.opencode/agents/backlog-shaper.md`
-- `.opencode/agents/code-review.md`
-- `.opencode/agents/plan-reviewer.md`
-- `.opencode/agents/planning-discovery.md`
-- `.opencode/agents/requirements-synthesizer.md`
-- `.opencode/agents/spec-reviewer.md`
-- `.opencode/agents/wiki.md`
-- `.opencode/plugins/format-edited-file.mjs`
-- `.opencode/plugins/scaffold-update-check.mjs`
-- `CLAUDE.md`
-- `opencode.json`
-- `wiki/CLAUDE.md`
-
-All paths above are rooted at `/Users/stefan/Desktop/personale/stefangarofalo.dev`.
+1. Activate `writing-for-agents`, then `rule-authoring`. Do this before you write prompts, scoped guidance, or `.agents/rules/`.
+2. Read `.devpunks/settings.json`. Make sure that each required tool is available: `agent-browser`, `clawpatch`, `debug-agent`, `gh`, `opensrc`, `portless`, `skills`, `stack`. If a tool is missing, install it before other work.
+3. Write each target `AGENTS.md` from its prompt spec. Start with the root prompt spec. Each `AGENTS.md` is an Authored Artifact.
+4. Put a `CLAUDE.md` symlink beside each `AGENTS.md`. The symlink must point to `AGENTS.md`.
+5. Keep detailed project patterns in `.agents/rules/`. `.agents/rules/index.md` lists every project rule and every Pack rule. Each scoped `AGENTS.md` has one pointer to `.agents/rules/index.md`.
+6. Change `.agents/subagents/manifest.mjs` so that it agrees with the real repository: owned paths, guidance files, Packs, and skills for each agent. The subagent manifest is an Authored Artifact.
+7. Run `hi update` after you change the subagent manifest. `hi update` rebuilds the harness agent files in `.claude/agents`, `.codex/agents`, `.cursor/agents`, and `.opencode/agents`. Do not edit those files.
+8. Before you write prompts or plans, find the core libraries whose source behavior matters. Read `opensrc/<package>.md` when it exists. Then run `opensrc path --cwd . <package>`.
+9. Run `hi diff` for a Drift Check. Each managed path shows one class: `update-available`, `local-edit`, `conflict`, `shape-drift`, `missing`, `stale`, or `link-failed`. `hi diff` writes nothing.
+10. Run `hi check` to compare the installed Baseline with the latest Baseline.

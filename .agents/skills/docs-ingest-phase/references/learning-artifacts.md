@@ -1,6 +1,8 @@
 # Learning Artifacts
 
-Use this reference when `docs-ingest-phase` receives a spec, implementation, bugfix, debugging result, review result, or operator workflow change that produced durable learning.
+Use this reference when `docs-ingest-phase` receives a spec, implementation,
+bugfix, debugging result, review result, durable research report, or operator
+workflow change that produced durable learning.
 
 ## Purpose
 
@@ -15,6 +17,7 @@ Run a scoped scan around the current ingest's:
 - component
 - referenced files
 - source spec or implementation notes
+- research report identified by immutable commit SHA and path
 
 Do not run broad repository archaeology by default.
 
@@ -58,9 +61,18 @@ Before writing a new learning artifact, check existing routed learning pages in 
 - `consolidate`: overlapping learnings should become one canonical page
 - `replace`: old guidance is misleading and a clear successor exists
 - `delete`: old guidance is clearly obsolete, unreferenced, and no longer useful
-- `mark_stale`: accuracy is ambiguous or needs a human decision
+- `mark_stale`: current evidence cannot settle its accuracy; name the evidence that would
 
-Record the outcome in the ingest report.
+Record the outcome in the ingest report with the evidence that justifies it.
+
+After `consolidate`, `replace` or `delete`, repair every reference to the merged, superseded or removed page: links, `meta.json` entries and discovery-map entries, by the [discovery rules](fumadocs-routing.md#discovery).
+
+Update an operational projection through its canonical source owners: change the canonical source, then regenerate the projection. A projection source's disappearance alone never authorizes deleting durable routed knowledge; record it for the source owner and keep the knowledge until a justified outcome changes it.
+
+For a research report, keep the report as primary evidence and project only
+reusable knowledge. Use the normal `keep`, `update`, `consolidate`, `replace`,
+or `mark_stale` outcomes; keep unresolved product choices attributed and
+unresolved.
 
 ## Future-Use Hooks
 

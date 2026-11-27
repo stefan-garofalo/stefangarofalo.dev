@@ -1,134 +1,102 @@
 #!/usr/bin/env node
 
+// Session-start Baseline check (ARC-009, FLOW-004). Keys only on `hi check --json` `status`
+// and never claims drift is absent: `hi check` compares versions, it does not run the Drift Check.
+
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const scaffoldManifestFile = ".devpunks/scaffold-manifest.json";
-const okMessage = "Harness scaffold check: OK.";
-const maxOutputLength = 24000;
+const installedRecordPath = ".devpunks/installed.json";
+// Below the 60 s harness timeout so the hook reports instead of being killed.
+const checkTimeoutMs = 45_000;
+const notInstalledMessage =
+  "Harness Baseline not installed in this worktree; run hi update (or hi init).";
+const noStatusMessage = "hi check did not return a status. Drift was not checked.";
+
+const statusMessages = {
+  current: ({ installed }) => `Harness Baseline ${installed} is current.`,
+  "not-installed": () => notInstalledMessage,
+  unavailable: ({ installed }) =>
+    `Harness Registry unavailable. Installed Baseline: ${installed}. Drift was not checked.`,
+  "update-available": ({ installed, latest }) =>
+    `Harness Baseline update available: ${installed} -> ${latest}. Run hi update.`,
+};
 
 function readStdinJson() {
   try {
-    return JSON.parse(readFileSync(0, "utf8"));
+    return JSON.parse(readFileSync(0, "utf-8"));
   } catch {
     return {};
   }
 }
 
-function runGit(args, cwd) {
-  const result = spawnSync("git", args, {
+function repoRoot(cwd) {
+  const result = spawnSync("git", ["rev-parse", "--show-toplevel"], {
     cwd,
-    encoding: "utf8",
+    encoding: "utf-8",
     stdio: ["ignore", "pipe", "ignore"],
   });
-
-  return result.status === 0 ? result.stdout.trim() : "";
+  return (result.status === 0 && result.stdout.trim()) || cwd;
 }
 
-function repoRoot(cwd) {
-  return runGit(["rev-parse", "--show-toplevel"], cwd) || cwd;
-}
-
-function truncateOutput(output) {
-  if (output.length <= maxOutputLength) {
-    return output;
+function runCheckCommand(root) {
+  for (const command of ["hi", "hint"]) {
+    const result = spawnSync(command, ["check", "--json"], {
+      cwd: root,
+      encoding: "utf-8",
+      env: { ...process.env, CI: "1", NO_COLOR: "1" },
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: checkTimeoutMs,
+    });
+    if (result.error?.code !== "ENOENT") {
+      return result.stdout ?? "";
+    }
   }
-
-  return `${output.slice(0, maxOutputLength)}\n\n[truncated scaffold check output]`;
+  return "";
 }
 
-function commandExists(command, cwd) {
-  const result = spawnSync(command, ["--version"], {
-    cwd,
-    encoding: "utf8",
-    stdio: ["ignore", "ignore", "ignore"],
-  });
-
-  return result.status === 0;
-}
-
-function checkCommand(root) {
-  if (!existsSync(path.join(root, scaffoldManifestFile))) {
+function parseCheckResult(stdout) {
+  try {
+    const result = JSON.parse(stdout);
+    return result !== null && typeof result === "object" && Object.hasOwn(statusMessages, result.status)
+      ? result
+      : null;
+  } catch {
     return null;
   }
-
-  const command = commandExists("hi", root) ? "hi" : commandExists("hint", root) ? "hint" : null;
-  return command === null ? null : [command, "check"];
 }
 
-function runUpdateCheck(root) {
-  const command = checkCommand(root);
-  if (command === null && !existsSync(path.join(root, scaffoldManifestFile))) {
-    return { status: "skipped", message: "" };
+function checkBaseline(root) {
+  if (!existsSync(path.join(root, installedRecordPath))) {
+    return { message: notInstalledMessage, status: "not-installed" };
   }
 
-  if (command === null) {
-    return {
-      status: "skipped",
-      message: "Harness scaffold check: skipped (hi command not found).",
-    };
+  const result = parseCheckResult(runCheckCommand(root));
+  if (result === null) {
+    return { message: noStatusMessage, status: "no-status" };
   }
 
-  const [bin, ...args] = command;
-  const commandLabel = command.join(" ");
-  const result = spawnSync(bin, args, {
-    cwd: root,
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      CI: "1",
-      NO_COLOR: "1",
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-    timeout: 60000,
-  });
-  const output = truncateOutput([result.stdout, result.stderr].filter(Boolean).join("\n").trim());
-
-  if (result.error) {
-    return {
-      status: "error",
-      message: [
-        "Harness scaffold check failed to run.",
-        "",
-        `${commandLabel} error: ${result.error.message}`,
-      ].join("\n"),
-    };
-  }
-
-  if (result.status === 0) {
-    return { status: "ok", message: okMessage };
-  }
-
+  const version = (value) => (typeof value === "string" && value.length > 0 ? value : "unknown");
   return {
-    status: "diverged",
-    message: [
-      "Harness scaffold divergence detected.",
-      "",
-      `Command: ${commandLabel}`,
-      "",
-      output || "(no command output)",
-      "",
-      "Hand accepted remediation to the assigned subagent before relying on scaffolded agents, skills, hooks, or root guidance.",
-    ].join("\n"),
+    message: statusMessages[result.status]({
+      installed: version(result.installed),
+      latest: version(result.latest),
+    }),
+    status: result.status,
   };
 }
 
 function formatForHarness(message, harness) {
-  if (!message) {
-    return "";
-  }
-
   if (harness === "cursor") {
     return JSON.stringify({
-      continue: true,
       additional_context: message,
       agent_message: message,
-      user_message: message === okMessage ? okMessage : "Harness scaffold divergence detected.",
+      continue: true,
+      user_message: message,
     });
   }
-
   return message;
 }
 
@@ -141,52 +109,35 @@ function rootFromInput(input) {
     process.cwd(),
   ].filter((value) => typeof value === "string" && value.length > 0);
 
-  return repoRoot(candidates[0] ?? process.cwd());
+  return repoRoot(candidates[0]);
 }
 
 function main() {
   const harness = process.argv[2] ?? "plain";
-  const input = readStdinJson();
-  const root = rootFromInput(input);
-  const result = runUpdateCheck(root);
-  const output = formatForHarness(result.message, harness);
-
-  if (output) {
-    process.stdout.write(`${output}\n`);
-  }
+  const { message } = checkBaseline(rootFromInput(readStdinJson()));
+  process.stdout.write(`${formatForHarness(message, harness)}\n`);
 }
 
+// OpenCode loads every export of a plugin module as a plugin function; export nothing else.
 export const ScaffoldUpdateCheckPlugin = async ({ client, directory, worktree }) => ({
   event: async ({ event }) => {
     if (event.type !== "session.created") {
       return;
     }
 
-    const result = runUpdateCheck(repoRoot(worktree || directory || process.cwd()));
-    if (!result.message) {
-      return;
-    }
-
+    const result = checkBaseline(repoRoot(worktree || directory || process.cwd()));
     await client.app.log({
       body: {
-        service: "scaffold-update-check",
-        level: result.status === "diverged" ? "warn" : "info",
+        level: result.status === "current" ? "info" : "warn",
         message: result.message,
+        service: "scaffold-update-check",
       },
     });
   },
 });
 
-export const testHooks = {
-  checkCommand,
-  formatForHarness,
-  okMessage,
-  runUpdateCheck,
-  truncateOutput,
-};
-
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : "";
-const modulePath = fileURLToPath(import.meta.url);
+const modulePath = import.meta.filename;
 
 if (invokedPath && path.basename(invokedPath) === path.basename(modulePath)) {
   main();

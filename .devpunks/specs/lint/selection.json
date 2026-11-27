@@ -1,1 +1,84 @@
-{"finalPacks":["debug","docs","frontend","nextjs","planning","quality","react","requirements","research","subagents","typescript"],"selectedAssetIds":["next-core","vitest-core","react-core","react-you-might-not-need-an-effect"],"selectedAssetsByPack":{"nextjs":["next-core"],"quality":["vitest-core"],"react":["react-core","react-you-might-not-need-an-effect"]},"requiredDevDependencies":["eslint-plugin-react-you-might-not-need-an-effect","oxlint","ultracite"],"existingRootOxlintConfigFiles":["oxlint.config.ts"],"starterConfigFile":null,"ultraciteCorePreset":"ultracite/oxlint/core","appliedLintConfigs":[{"workspace":"wiki","configFile":"wiki/oxlint.config.ts","packageJsonFile":"wiki/package.json","assets":["vitest-core"],"requiredDevDependencies":["oxlint","ultracite"]}]}
+{
+  "finalPacks": [
+    "debug",
+    "docs",
+    "frontend",
+    "nextjs",
+    "planning",
+    "quality",
+    "react",
+    "requirements",
+    "research",
+    "subagents",
+    "typescript"
+  ],
+  "managedLint": {
+    "exclude": [],
+    "routes": [
+      {
+        "config": "oxlint.config.ts",
+        "inputs": [
+          ".agents/lint/oxlint/anti-slop/index.mjs",
+          ".agents/lint/oxlint/anti-slop/scopes/root.mjs",
+          ".agents/lint/oxlint/frontend-layers/index.mjs",
+          ".agents/lint/oxlint/frontend-layers/scopes/root.mjs",
+          ".devpunks/settings.json",
+          ".devpunks/specs/lint/selection.json",
+          "bun.lock",
+          "bun.lockb",
+          "oxlint.config.ts",
+          "oxlint.local.ts",
+          "package-lock.json",
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          "yarn.lock"
+        ],
+        "maxWarnings": 0,
+        "scope": ".",
+        "tool": {
+          "package": "oxlint"
+        }
+      }
+    ],
+    "scopes": [
+      "."
+    ],
+    "version": 1
+  },
+  "requiredDevDependencies": [
+    "@oxlint/plugins",
+    "@punks/lints",
+    "eslint",
+    "eslint-plugin-jest",
+    "eslint-plugin-react-you-might-not-need-an-effect",
+    "oxfmt",
+    "oxlint",
+    "ultracite"
+  ],
+  "selectedAssetIds": [
+    "bun-test-core",
+    "next-core",
+    "next-leafmost-suspense",
+    "punks-anti-slop-transition",
+    "punks-backoffice-canonical",
+    "punks-cli-canonical",
+    "react-core",
+    "react-frontend-layers",
+    "react-you-might-not-need-an-effect",
+    "typescript-anti-slop",
+    "vitest-core"
+  ],
+  "selectedAssetsByScope": {
+    ".": [
+      "bun-test-core",
+      "next-core",
+      "next-leafmost-suspense",
+      "react-core",
+      "react-frontend-layers",
+      "react-you-might-not-need-an-effect",
+      "typescript-anti-slop",
+      "vitest-core"
+    ]
+  }
+}

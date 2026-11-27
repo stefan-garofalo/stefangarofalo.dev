@@ -1,172 +1,121 @@
 # Backlog Item Body Shape
 
-## Shared rules
+## Shared Rules
 
-Keep every backlog item body product-facing and kind-appropriate.
+Preserve the user's title and wording unless accepted evidence changes the
+meaning. Use canonical project terms and `$wait-what` to re-pitch unclear text.
+Keep every body independently understandable, product-facing at its level, and
+linked to durable source authority.
 
-All bodies may include durable source links, accepted evidence, and closure notes. Do not include execution plans, file-level implementation notes, or validation commands.
+Add a compact `$show-me` visual when hierarchy, alternatives, or dependencies
+are harder to understand in prose. The visual is explanatory. Native parent,
+milestone, blocker, provenance, and source records remain authority.
 
-## Fog body
+## Fog Body
 
-Use a short root-level body.
+- uncertainty or request
+- why it is still Fog
+- accepted and open decisions
+- generic Grilling child identities and immutable intake lens
+- supporting Research or Prototype evidence
+- affected or produced backlog objects
+- target and completion iteration when known
 
-Recommended sections:
+## Grilling Body
 
-```md
-## Frontier
+- bounded unknown closed by this generic Grilling child
+- question and accepted decision
+- evidence, observations, and open decisions
+- immutable resolution pointer
+- supported-by and produced-or-enriched relations
 
-[What is real but still unclear]
+Research and Prototype bodies preserve the exact supported grilling child,
+question or learning goal, answer or verdict, evidence, observations, open
+decisions, and immutable resolution pointer.
 
-## Why This Is Fog
+## Epic Body
 
-- ...
+- business outcome and why it matters
+- scope, boundaries, constraints, and non-goals
+- Initiative parent and Fog provenance
+- child Story links when available
+- durable Business evidence
 
-## Suspected Directions
-
-- ...
-
-## Next Route
-
-- `grilling` | `research` | `prototype` | `epic`
-```
-
-Fog bodies must not define child tickets or delivery scope.
-
-## Grilling body
-
-Recommended sections:
-
-```md
-## Decision
-
-[The human decision to close]
-
-## Context
-
-- ...
-
-## Options
-
-- ...
-
-## Closure
-
-Answer:
-Accepted direction:
-Artifacts:
-Created or updated implementation items:
-```
-
-## Research body
-
-Recommended sections:
-
-```md
-## Question
-
-[The fact to establish]
-
-## Evidence Sources
-
-- ...
-
-## Answer Criteria
-
-- ...
-
-## Closure
-
-Answer:
-Evidence:
-Accepted direction:
-Created or updated implementation items:
-```
-
-## Prototype body
-
-Recommended sections:
-
-```md
-## Learning Goal
-
-[What the artifact must teach]
-
-## Artifact Expectations
-
-- ...
-
-## Result Signal
-
-- ...
-
-## Closure
-
-Artifacts:
-Accepted direction:
-Created or updated implementation items:
-```
-
-## Epic body
-
-Use a short bounded body.
-
-Recommended sections:
+## Story Body
 
 ```md
 ## Outcome
 
-[What capability this epic delivers and why it matters]
+[One shippable product result]
 
-## Scope
+## Source outcomes
+
+- `OUT-###`
+
+## Acceptance criteria
+
+- `AC-###`
+
+## Demonstration
+
+[One observable end-to-end result]
+
+## Boundaries
 
 - ...
-
-## Constraints
-
-- ...
-
-## Links
-
-- `SPEC.md` once it exists
-```
-
-Epic bodies may summarize the capability boundary, but should not re-copy every child story verbatim once the child stories exist.
-
-## Story body
-
-Keep stories product-facing and independently understandable.
-
-Recommended sections:
-
-```md
-## Outcome
-
-[What this story enables]
-
-## Acceptance signals
-
-- [ ] ...
-- [ ] ...
 
 ## Non-goals
 
 - ...
 
-## Links
+## Dependencies
 
-- Parent epic
-- `SPEC.md` once it exists and matters
+- Stable product or provider identity
+
+## Durable accepted-artifact links
+
+- Immutable evidence or approved visual: ...
+
+## Authority
+
+- Parent Epic: ...
+- Fog and Functional resolution: ...
+- Immutable spec: ... when compiled
+- Milestone iteration: `V*`
 ```
 
-## Body anti-patterns
+## Task Body
 
-Do not put these in backlog bodies:
+```md
+## Responsibility
 
-- `Plan task: T123`
-- `TDD target`
-- `Validation`
-- file paths
-- package names as pseudo-scope
-- worker handoff notes
+[One atomic shippable unit]
 
-Those belong in `PLAN.md`, execution comments, or implementation notes instead.
+## Owner
+
+[One explicit ownership boundary]
+
+## Acceptance
+
+- Source Story and `AC-###`
+
+## Verification
+
+[Observable evidence]
+
+## Blockers
+
+- Stable provider Task identity
+
+## Authority
+
+- Parent Story: ...
+- Immutable spec: ...
+- Compiled outcome and Fog provenance: ...
+- Milestone iteration: same `V*` as Story
+```
+
+Task bodies may name the owned delivery responsibility and proof seam. Private
+worker handoffs, transient commands, or plan-only identities remain in planning
+and execution notes. The provider Task ID is the durable identity that planning
+preserves.

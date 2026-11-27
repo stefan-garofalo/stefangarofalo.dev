@@ -1,59 +1,156 @@
-# Lint Asset Handoff
+# Managed lint
 
-Use these selected Oxlint assets to audit the config changes scaffold applied to the target repo.
-Scaffold writes nearest package/app `oxlint.config.ts` files where selected assets apply. Ultracite presets provide the baseline, and asset-specific plugin/rule overlays stay explicit.
-If you adopt Oxlint or Oxfmt, replace the repo's existing lint/format entrypoints deliberately: update package scripts, task pipelines, editor/docs references, and agent hooks together so old ESLint/Prettier commands do not remain as stale defaults.
-If the repo already has lint/format tooling, preserve project-specific ignores, generated-file exclusions, and CI behavior while migrating; do not overwrite working config wholesale.
+Built by `hi update` from the Harness Intelligence Registry; local edits are overwritten. Change
+`.devpunks/settings.json` (`packs`, `lint.scopes`, `lint.exclude`, `lint.disabledAssets`) and run
+`hi update` instead. `lint.disabledAssets` lists asset ids that are never installed.
 
-## Baseline
+Each Software Scope gets a Built `oxlint.config.ts`: the Ultracite `core` preset first, then framework
+presets and config extensions, then each selected asset's plugins and rules, then the scope's
+`oxlint.local.ts` last, so project rules win. Asset specs live in `.devpunks/specs/lint/assets/`. The
+first install adds the toolchain `oxfmt@0.72.0`, `oxlint@1.94.0`, `ultracite@7.12.4` only where a package is missing. After that, the
+project owns these versions; `hi update` does not change them.
 
-- The target repo already has a root Oxlint config. Package/app configs may still be created when that is the closest scoped home for selected pack rules.
-- Preserve asset granularity: add or adjust rules asset-by-asset instead of collapsing everything into one opaque override.
-- Keep JS plugin aliases stable when composing the final Oxlint config so future regen stays diff-friendly.
-- Keep `ultracite/oxlint/core` first, then layer framework presets and local asset overlays.
+## Project lint rules
+
+Put project-specific rules, categories, `env`, `overrides`, and `ignorePatterns` in the scope's
+`oxlint.local.ts`. `hi` writes it once (seeded from an existing `oxlint.config.ts` on adoption) and never
+changes it. A rule for a JS plugin must name a built-in Oxlint plugin or a `jsPlugins` alias that
+`oxlint.local.ts` declares itself. The root scope never lints the Managed Artifact homes `.agents`,
+`.claude`, `.codex`, `.cursor`, `.devpunks`, `.devpunks-cache`, `.opencode`, and `opensrc`.
+
+Run `node .agents/scripts/managed-lint-runner.mjs` from the repository root for every scope, or the
+`lint` script inside one scope. Pass explicit files after `--`, or as a list with `--files-from <file>`
+or `--files-from -` (standard input; NUL- or newline-separated). Exit codes: `0` clean, `1` findings,
+`2` operational failure.
+
+To run a step before Oxlint, such as `next typegen` or `turbo run typegen` for type-aware rules, set
+`lint.prepare` in `.devpunks/settings.json` to an array of shell commands. The `lint` scripts,
+the Commit Gate, and `hi update` run each command once, in order, from the repository root, before the
+first Oxlint process. The edit-time lint hook skips them: it runs on every edit within a short timeout. A run with
+no files to lint runs no command. A command that fails stops the run with exit code `2` and shows the
+end of its output. `hi update` keeps `lint.prepare`.
+
+When `@effect/tsgo` 0.59.0 or later is installed, managed lint runs Oxlint through `effect-tsgo oxlint`,
+so Effect rules need no patched `node_modules`. An editor that starts stock `oxlint` needs the
+project's own `effect-tsgo patch --no-typescript --oxlint`.
+
+The type-aware rules of `effect-tsgo-recommended` scopes run on tsrs: `effect-tsgo --tsrs-lint oxlint`.
+It needs `@effect/tsgo` 0.67.0 or later and the `tsrs` devDependency, not `oxlint-tsgolint`. To run
+them on tsgolint instead, set `lint.typeAwareBackend` to `"tsgolint"`, install `oxlint-tsgolint` in
+each such scope, and run `hi update`.
+
+## Effect Language Service plugin
+
+`hi update` adds `{ "name": "@effect/language-service", "ignoreEffectWarningsInTscExitCode": true }`
+to `compilerOptions.plugins` in the `tsconfig.json` of each scope that gets the
+`effect-tsgo-recommended` devDependencies, unless an entry with that name is already in effect (its
+own or an `extends` base's). It keeps the other entries, comments and options, and never creates a
+tsconfig; one it cannot edit is a `merge-reported` row. `hi diff` reports a missing entry.
+
+Type-check an Effect scope with `effect-tsgo tsrs --noEmit -p tsconfig.json`: `bun check` ignores
+tsconfig `plugins`, so it reports no Effect diagnostic. Type-check other scopes with
+`bun check --no-script -p tsconfig.json` (Bun 1.4.4 or later); never `tsc` or tsgo. The type check
+prints every Effect diagnostic and fails on type errors and Effect errors; managed lint also fails
+on Effect warnings. Suppress an Effect rule in both with
+`// @effect-diagnostics-next-line <rule>:off -- Effect edge: <reason>`; an `oxlint-disable` comment
+silences managed lint only. The editor needs the same entry: run `effect-tsgo tsc --lsp --stdio`
+as its TypeScript server, or `effect-tsgo patch` with `typescript` 7 installed.
+
+## Type-checking the lint config
+
+The Built `oxlint.config.ts` imports `./oxlint.local.ts` with its `.ts` extension, because Oxlint loads
+the config with Node's native `import()`, which needs it. A tsconfig that includes `**/*.ts`, such as
+the Next.js default, then type-checks both files and fails with TS5097 ("An import path can only end
+with a '.ts' extension when 'allowImportingTsExtensions' is enabled"). The project owns its tsconfig;
+`hi update` adds only the plugin entry above. Use one of these fixes in that tsconfig:
+
+- Add `"allowImportingTsExtensions": true` to `compilerOptions`. TypeScript accepts it only with
+  `noEmit` or `emitDeclarationOnly`; the Next.js tsconfig already sets `noEmit: true`.
+- Add `oxlint.config.ts` and `oxlint.local.ts` to `exclude`. This is simpler, but then nothing
+  type-checks the lint config.
+
+## Software Scopes
+
+- `.`: `bun-test-core`, `next-core`, `next-leafmost-suspense`, `react-core`, `react-frontend-layers`, `react-you-might-not-need-an-effect`, `typescript-anti-slop`, `vitest-core`
 
 ## Selected assets
+
+### bun-test-core
+
+- Description: eslint-plugin-jest test rules for tests that import from `bun:test`, which the native Vitest and Jest plugins skip.
+- Packs: `quality`
+- Oxlint presets: `ultracite/oxlint/vitest`
+- Required dev dependencies: `eslint`, `eslint-plugin-jest`
 
 ### next-core
 
 - Description: Ultracite Next.js preset for the main web application.
-- Source packs: `nextjs`
+- Packs: `nextjs`
 - Oxlint presets: `ultracite/oxlint/next`
-- Recommended config file: `oxlint.config.ts`
-- Recommended workspaces: `detected Next.js workspaces`
-- Recommended files: `<detected-nextjs-workspace>/**/*.{js,jsx,ts,tsx}`
-- Placement notes: Place this beside the React app override and set `settings.next.rootDir` to the repo's actual Next workspace roots if the final config needs that plugin setting.
-- Required dev dependencies: `(none)`
+- Required dev dependencies: (none)
 
-### vitest-core
+### next-leafmost-suspense
 
-- Description: Ultracite Vitest preset for repo-owned test globs.
-- Source packs: `quality`
-- Oxlint presets: `ultracite/oxlint/vitest`
-- Recommended config file: `oxlint.config.ts`
-- Recommended workspaces: `detected JavaScript/TypeScript test workspaces`
-- Recommended files: `<detected-test-workspace>/**/*.{test,spec}.{js,jsx,ts,tsx}`, `<detected-test-workspace>/src/test/**/*.{js,jsx,ts,tsx}`
-- Placement notes: Attach this to test-only globs. Expand or narrow the file patterns to match the repo's actual Vitest test layout instead of treating it as a global default.
-- Required dev dependencies: `(none)`
+- Description: Leafmost-Suspense rule from @punks/lints/next: with cacheComponents on, each data read gets its own <Suspense> at the leaf.
+- Packs: `nextjs`
+- Oxlint presets: (none)
+- Required dev dependencies: `@punks/lints`
+
+### punks-anti-slop-transition
+
+- Description: Explicit Anti-Slop adoption policy for existing Harness workspaces.
+- Packs: (none)
+- Package names: `@punks/api`, `@punks/auth`, `@punks/backoffice`, `@punks/cli`, `@punks/config`, `@punks/contract`, `@punks/db`, `@punks/env`, `@punks/scaffold`, `@punks/ui`, `@punks/web`, `@punks/wiki`
+- Oxlint presets: (none)
+- Required dev dependencies: (none)
+
+### punks-backoffice-canonical
+
+- Description: Canonical lint exceptions for the Harness backoffice package.
+- Packs: (none)
+- Package names: `@punks/backoffice`
+- Oxlint presets: (none)
+- Required dev dependencies: (none)
+
+### punks-cli-canonical
+
+- Description: Canonical lint policy for the shipped Harness CLI package.
+- Packs: (none)
+- Package names: `@punks/cli`
+- Oxlint presets: (none)
+- Required dev dependencies: (none)
 
 ### react-core
 
 - Description: Ultracite React preset for rendered app and shared UI code.
-- Source packs: `react`
+- Packs: `react`
 - Oxlint presets: `ultracite/oxlint/react`
-- Recommended config file: `oxlint.config.ts`
-- Recommended workspaces: `detected React workspaces`
-- Recommended files: `<detected-react-workspace>/**/*.{js,jsx,ts,tsx}`
-- Placement notes: Add as an override for detected React-rendered code. Keep backend packages outside this override unless they render React.
-- Required dev dependencies: `(none)`
+- Required dev dependencies: (none)
+
+### react-frontend-layers
+
+- Description: First-party frontend-domain-structure rules enforcing the layer model: routes, composition, features, entities, modules, integrations, ui.
+- Packs: `react`
+- Oxlint presets: (none)
+- Required dev dependencies: `@oxlint/plugins`
 
 ### react-you-might-not-need-an-effect
 
 - Description: Guidance rules that push React code away from unnecessary effects.
-- Source packs: `react`
-- Oxlint presets: `(none)`
-- Recommended config file: `oxlint.config.ts`
-- Recommended workspaces: `detected React workspaces`
-- Recommended files: `<detected-react-workspace>/**/*.{js,jsx,ts,tsx}`
-- Placement notes: Add as an override for detected React-rendered code. Keep backend packages outside this override unless they render React.
+- Packs: `react`
+- Oxlint presets: (none)
 - Required dev dependencies: `eslint-plugin-react-you-might-not-need-an-effect`
+
+### typescript-anti-slop
+
+- Description: Vendored Anti-Slop rules for rejecting low-evidence TypeScript and JavaScript patterns.
+- Packs: `typescript`
+- Oxlint presets: (none)
+- Required dev dependencies: `@oxlint/plugins`
+
+### vitest-core
+
+- Description: Ultracite Vitest preset for repo-owned test globs.
+- Packs: `quality`
+- Oxlint presets: `ultracite/oxlint/vitest`
+- Required dev dependencies: (none)

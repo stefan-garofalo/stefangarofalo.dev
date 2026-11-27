@@ -1,89 +1,57 @@
 # Write Backlog Examples
 
-## From wayfinder route to backlog
+## Reconstruct An Existing Product
 
-Input route:
+The wiki identifies the product goal, owner, repository, two Product Areas, and
+three Initiatives. Fresh provider reads find the same Product/Backlog Root and
+one current and one future `V*` milestone under stable identities.
 
-> Loose idea: partner onboarding is important, but the module boundary and first implementation capability are still foggy.
+Existing structure is reused. The proposal enriches missing root metadata,
+links the wiki and repository, and adds the missing Fogs view. `$show-me`
+presents that structural delta before the write. Exact readback proves
+the metadata, links, milestone context, and Product Map, Roadmap, Fogs, and
+Current Delivery views.
 
-Output shape:
+## Cumulative Finder Projection
 
-- Root item: `fog` — `Clarify partner onboarding frontier`
-- Later module / milestone: `Partner onboarding`
-- Learning items:
-  - `grilling` — `Choose partner invitation authority model`
-  - `research` — `Inspect existing auth and access control seams`
-  - `prototype` — `Validate invitation review screen shape`
-- Accepted implementation item:
-  - `epic` — `Partner invitation lifecycle`
-  - `story` — `Operator invites a partner contact`
+One Fog records a product owner's request.
 
-Closure rule:
+1. **Business**: accepted Business grilling reuses Product Area `Knowledge` and
+   Initiative `Reliable answers`. The Fog links to both; no duplicate structure
+   is created and the Business ceiling is not exceeded.
+2. **Functional**: accepted Functional grilling reuses that Business structure
+   and creates Epic `Source quality`. It never creates a Story or Task.
+3. **Requirements delivery projection**: an authoritative agent-ready `SPEC.md`
+   at a stable blob URL derives Story `Reader sees why an answer is trustworthy`
+   and the required Tasks `Expose source confidence` and `Render confidence
+   explanation`. The Story retains `OUT-001` and `AC-001` traceability. All
+   delivery items inherit `V4.0`; the second Task is blocked by the first.
 
-- Close `grilling`, `research`, and `prototype` with answer, accepted direction, artifacts or evidence, and created or updated epics/stories before delivery starts.
+The Task graph has stable provider identities, no missing target, no
+future-iteration dependency, no self-edge, and no cycle. Exact readback proves
+the Story parent and milestone, both Task parents and milestones, the native
+blocker, source links, and Fog relations.
 
-## From discussion to backlog
+## Existing Milestone Wins
 
-Input:
+The accepted Functional resolution targets the current product increment. A
+fresh provider read finds a fitting `V4.0` milestone with the same goal and
+outcomes. Reuse it. Do not propose another milestone because its display title
+differs from the draft wording.
 
-> We need a workflow module for intake and review. Coordinators should capture submissions, reviewers should assess and route them, reassignment should preserve context, and archived records must remain visible for auditing.
+If milestone metadata is supported, preserve Version name, One-sentence product
+goal, and Included product outcomes or capability changes. Otherwise preserve
+the version name alone.
 
-Output shape:
+## Ambiguous Identity
 
-- Module / milestone: `Intake and review`
-- Epic: `Submission lifecycle management`
-- Stories:
-  - Coordinator creates a new submission from external intake
-  - Reviewer updates notes and attached evidence
-  - Reviewer views the full submission timeline
-  - Lead reassigns ownership to another reviewer
-  - Lead manages unassigned submissions
-  - Lead imports historical submissions
-  - System marks submissions unassigned when a reviewer is deactivated
+Two Epics share a similar title, and neither carries the Fog's durable wiki
+identity. Show both candidates and return the identity gap with zero writes.
+Title similarity cannot select an upsert target.
 
-Native order:
+## Partial Provider Failure
 
-- `Lead manages unassigned submissions` is blocked by:
-  - `Lead reassigns ownership to another reviewer`
-  - `Lead imports historical submissions`
-  - `System marks submissions unassigned when a reviewer is deactivated`
-
-## From `requirements-grill` artifacts to backlog
-
-Input artifacts:
-
-- `docs/submission-lifecycle-grill-status.md`
-- `docs/submission-lifecycle-grill-log.md`
-
-Read status first:
-
-- branch `ownership-transfer` = `100%`
-- branch `unassigned-queue` = `100%`
-- branch `historical-import` = `100%`
-- branch `deactivation-handling` = `100%`
-- recommended next direction = backlog/user-story creation
-
-Read log second:
-
-- accepted decisions define ownership visibility, unassigned handling, and import behavior
-- superseded decisions are ignored in favor of the latest locked answer
-
-Output shape:
-
-- Module / milestone: `Intake and review`
-- Epic: `Submission lifecycle management`
-- Stories:
-  - Lead reassigns ownership to another reviewer
-  - Lead manages unassigned submissions
-  - Lead imports historical submissions
-  - System marks submissions unassigned when a reviewer is deactivated
-
-## Story-shape reminder
-
-Good story:
-
-`As a team lead, I want to view and manage unassigned submissions so I can restore ownership quickly without losing context`
-
-Bad story:
-
-`Add queue table and reassignment mutation`
+The Story write succeeds and the second Task relation fails. Stop, read back the
+Story, Tasks, milestone memberships, and blockers, then return observed IDs plus
+the missing relation. A retry reconciles fresh state and writes only that
+validated relation.

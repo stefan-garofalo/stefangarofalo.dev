@@ -1,8 +1,14 @@
 # Wiki Output From Grill Artifacts
 
-Use this reference when closed grill branches should be reflected in `apps/wiki`.
+Use this reference only after the user explicitly closes the grill, or,
+inside AFK `delivery-phase`, after the closure Autonomous Decision
+([Inside AFK Delivery](../SKILL.md#inside-afk-delivery)).
 
 ## Inputs
+
+`<wiki-root>` and the canonical article tree come from the resolved
+[wiki contract](../../docs-ingest-phase/references/wiki-contract.md)
+(`docs-ingest-phase/references/wiki-contract.md`).
 
 Use the grill artifacts as source:
 
@@ -49,6 +55,18 @@ Good wiki targets:
 - multi-step user or system flows
 - major decisions whose rationale should stand alone
 
+Publish each accepted domain context's glossary at:
+
+`<wiki-root>/content/docs/project/domains/<context>-glossary.mdx`
+
+Synthesize it from the active grill glossary after `$domain-modeling`'s final consistency pass. The grill log remains the decision trail.
+
+Point `$domain-modeling` at the published pages through the repository-root `GLOSSARY-MAP.md` in the [map format](../../domain-modeling/GLOSSARY-FORMAT.md#single-vs-multi-context-repos): create it if absent, then add or update one `## Contexts` line per published context:
+
+`- [<Context>](./<wiki-root>/content/docs/project/domains/<context>-glossary.mdx) — <scope>`
+
+Done when every `domains/*-glossary.mdx` page has exactly one `## Contexts` line in `GLOSSARY-MAP.md`.
+
 Usually keep out of wiki:
 
 - retry constants
@@ -81,9 +99,8 @@ Create or update decision pages only when:
 Keep the routed grilling log/status files as the detailed requirements record.
 
 Use other routed `<wiki-root>/content/docs/project/` pages for synthesized project knowledge.
-For the default scaffold, that routed project surface is `apps/wiki/content/docs/project/`.
 
-Do not create a separate `apps/wiki/domains/` article tree. That duplicates the routed Fumadocs surface and makes later docs ingest choose between competing homes.
+Keep domain glossaries inside the routed project surface above. Do not create a separate `<wiki-root>/domains/` article tree.
 
 Do not duplicate the full grill log into concept, flow, or decision pages.
 Summarize stable meaning, glossary, and axioms; link back to source docs when useful.
@@ -92,9 +109,12 @@ Summarize stable meaning, glossary, and axioms; link back to source docs when us
 
 After wiki changes:
 
-- update the domain index page
-- update root wiki index counts if pages were added
-- append a concise entry to `apps/wiki/log.md`
+- apply the [discovery rules](../../docs-ingest-phase/references/fumadocs-routing.md#discovery)
+  (`docs-ingest-phase/references/fumadocs-routing.md#discovery`) to every
+  routed page written
+- append one `grill` entry to `<wiki-root>/log.md` by the
+  [log rule](../../docs-ingest-phase/references/wiki-ingest.md#log)
+  (`docs-ingest-phase/references/wiki-ingest.md#log`)
 - preserve existing frontmatter
 - update `updated`
 

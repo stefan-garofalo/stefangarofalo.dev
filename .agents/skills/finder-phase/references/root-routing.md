@@ -1,29 +1,14 @@
-# Root Routing
+# Root Routing Boundary
 
-## Trigger
+Route into Finder only after a human explicitly invokes `business-finder` or
+`functional-finder`. Neither model inference nor a historical Stage chooses a
+wrapper. Both wrappers directly compose this engine.
 
-Route to `finder-phase` before `requirements-phase` when a loose idea is too large for one agent session and still wrapped in fog.
+Finder returns to its invoking wrapper at the bounded result. Requirements
+Phase is independently invocable and owns any later requirements closure,
+specification compilation, and delivery-depth backlog projection.
 
-Use this route when the first question is not "which requirement is unclear?" but "what kind of work is this frontier?"
-
-## Placement In Root Guidance
-
-Keep root prompt guidance short:
-
-- Foggy oversized work routes to `finder-phase` first.
-- Unclear requirements inside a bounded topic route to `requirements-phase`.
-- Accepted specs, issues, or plans route to `delivery-phase`.
-- Runtime failures route to `debugging-phase`.
-- Reviews route to `review-phase`.
-- Docs learning after proven changes routes to `docs-ingest-phase`.
-
-## Boundary
-
-`finder-phase` should not replace:
-
-- `requirements-phase` for human decision closure inside a known topic.
-- `parallel-research` for split-friendly readonly investigation.
-- `prototype` for artifact-driven learning.
-- `create-spec`, `create-plan`, or `delivery-phase` after implementation scope is accepted.
-
-It chooses the route and updates the frontier handoff.
+Review requests persist their Git commit or `base..head` range and return the
+exact explicit `$review-phase <commit-or-range>` invocation to the human. Finder may preserve that context, but
+it must never invoke, delegate to, or
+model-select `review-phase`.

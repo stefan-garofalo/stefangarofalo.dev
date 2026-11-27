@@ -3,13 +3,14 @@
 Target file: `AGENTS.md`
 Scope: `root`
 Workspace: `.`
-Seed mode: `copied`
+
+This prompt spec is a Built Artifact. `hi update` renders it again from Project settings and the Recorded Shape. Do not edit it. Write `AGENTS.md` from this spec and from real repository evidence.
 
 ## Root Prompt Criteria
 
-- Materialize the final root prompt from real repo evidence. Do not copy this spec as the final prompt body.
-- Keep the final root prompt concise: surface map, workflow routing, cross-surface contract rules, validation routing, then only short repo-wide source/URL/docs rules.
-- Do not add a root `Primary skills here` line. Root lifecycle skills are explicit workflow entrypoints, not always-on scoped defaults.
+- Write the final root prompt from real repository evidence. Do not copy this spec as the final prompt body.
+- Keep the final root prompt concise: surface map, workflow routing, cross-surface contract rules, validation routing, then only short repository-wide source, URL, and docs rules.
+- Do not add a root `Primary skills here` line. Workflow entrypoints are explicit, not always-on scoped defaults.
 
 ## Root Prompt Concepts
 
@@ -18,8 +19,8 @@ Seed mode: `copied`
 Purpose: Tell the agent where work belongs.
 
 Invariants:
-- Name the real apps, packages, services, infra folders, docs/wiki roots, generated-code homes, and shared contract owners detected in this repository.
-- For each surface, say what belongs there and what should stay elsewhere.
+- Name the real apps, packages, services, infra folders, docs and wiki roots, generated-code homes, and shared contract owners in this repository.
+- For each surface, say what belongs there and what stays elsewhere.
 - Route single-surface implementation to the nearest scoped prompt.
 - For cross-surface work, name the owning surfaces before editing.
 
@@ -28,7 +29,7 @@ Invariants:
 Purpose: Tell the agent which lifecycle entrypoint applies.
 
 Invariants:
-- Foggy oversized work routes to `finder-phase` before `requirements-phase`.
+- Start Finder only from an explicit human invocation of `business-finder` or `functional-finder`.
 - Unclear requirements or product decisions route to `requirements-phase`.
 - Product design work with existing evidence routes to explicit `design-phase`.
 - Scoped implementation from an accepted spec, issue, or plan routes to `delivery-phase`.
@@ -36,15 +37,16 @@ Invariants:
 - Review requests, branch reviews, and PR reviews route to `review-phase`.
 - Docs or knowledge updates after proven changes route to `docs-ingest-phase`.
 - Readonly investigation that splits across independent surfaces or hypotheses routes to `parallel-research`.
+- Route only to entrypoints listed under "Available workflow entrypoints" below.
 
 ### Cross-Surface Contract Rules
 
 Purpose: Tell the agent which boundaries must stay aligned.
 
 Invariants:
-- API contracts, generated clients, schemas, env/config, infra wiring, deployment assumptions, and docs stay aligned across owning surfaces.
+- API contracts, generated clients, schemas, env and config, infra wiring, deployment assumptions, and docs stay aligned across owning surfaces.
 - Backend or service contract changes are reflected in generated clients and consumers.
-- Infra or deployment changes that affect runtime config, callbacks, CORS, queues, storage, or secrets are reflected in the owning app/service scope and docs.
+- Infra or deployment changes that affect runtime config, callbacks, CORS, queues, storage, or secrets are reflected in the owning scope and docs.
 - Product logic does not move across surfaces just to finish a local task.
 
 ### Validation Routing
@@ -60,22 +62,22 @@ Invariants:
 
 ## Root-Wide Invariants
 
-- Author from real repo evidence: detected manifests, package/workspace names, docs/wiki roots, infra/config files, generated assets, existing prompts, and committed project conventions.
-- Do not copy a static scaffold root body or invent product-specific prose from examples.
-- Before working in any directory, inspect the nearest `AGENTS.md` files from the repo root down to each touched path.
-- Nested `Primary skills here` lists are local default requirements: read those skill instructions, apply them with root guidance, prefer the most specific directory guidance, and activate every touched scope.
-- For review requests, require findings-first review with precise file/line references, `autoreview` as the core runtime, and `simplify`, `improve-codebase-architecture`, plus scoped primary skills as review lenses.
+- Write from real repository evidence: manifests, package and workspace names, docs and wiki roots, infra and config files, generated assets, existing prompts, and committed project conventions.
+- Do not invent product-specific prose from examples.
+- Before working in any directory, inspect the nearest `AGENTS.md` files from the repository root down to each touched path.
+- Nested docs and workspace skill pointers are local trigger requirements: for matching work, read each named skill, apply it with root guidance, prefer the most specific directory guidance, and activate every touched scope.
+- For review requests, run `review-phase`: one fresh reviewer checks security, performance, contract drift, unrequested behavior and costly smells, and reports at most five P0-P2 findings with file and line references; route deeper redesign to `improve-codebase-architecture`.
 - When routed learning artifacts exist, consult relevant learnings during discovery, planning, debugging, and review.
-- Implementation work must be handed off to scoped workers; sequential implementation uses exactly one worker plus parent validation, and parallel implementation needs explicit independent waves with disjoint write scopes.
-- Before relying on subagents, verify active global/project agent settings, then `.agents/subagents/manifest.mjs` and the selected specialist's owned paths, guidance files, and skills.
-
-- Treat every authored `AGENTS.md` file as the neutral source of truth and create a sibling `CLAUDE.md` symlink mirror that points to it.
-- Add `opensrc` / source-inspection guidance only when this repo actually needs it.
-- Keep portless guidance repo-wide unless a scoped prompt directly owns local URL, origin, callback, CORS, or proxy configuration.
+- Hand implementation work to scoped workers in plan-derived waves. Launch every unblocked task whose write scope is disjoint. The parent coordinates, reviews, validates, and advances the graph.
+- Before relying on subagents, verify active global and project agent settings, then `.agents/subagents/manifest.mjs` and the selected specialist's owned paths, guidance files, and skills.
+- Treat every authored `AGENTS.md` file as the neutral source of truth, with a sibling `CLAUDE.md` symlink that points to it.
+- Add `opensrc` source-inspection guidance only when this repository needs it.
+- Keep portless guidance repository-wide unless a scoped prompt directly owns local URL, origin, callback, CORS, or proxy configuration.
 - End with the docs-update rule when work changes setup, workflow, contracts, architecture, deployment behavior, or non-obvious behavior.
 
-## Selected packs
+## Installed Packs
 
+- `core`
 - `debug`
 - `docs`
 - `frontend`
@@ -85,12 +87,14 @@ Invariants:
 - `react`
 - `requirements`
 - `research`
+- `shadcn`
 - `subagents`
 - `typescript`
 
 ## Available workflow entrypoints
 
-- `finder-phase`
+- `business-finder`
+- `functional-finder`
 - `requirements-phase`
 - `design-phase`
 - `delivery-phase`
@@ -101,14 +105,13 @@ Invariants:
 
 ## Source inspection
 
-- No arbitrary concrete `opensrc` repositories are invented by scaffold.
-- During post-scaffold setup, decide which detected core libraries materially affect prompt or lint authoring, then read any matching `opensrc/<package>.md` guide before running `opensrc path --cwd . <package>` or `opensrc path owner/repo`.
+- Decide which core libraries materially affect prompt or lint authoring. Read the matching `opensrc/<package>.md` guide when it exists, then run `opensrc path --cwd . <package>` or `opensrc path owner/repo`.
+- Do not invent `opensrc` repositories that the repository does not use.
 
 ## Authoring guidance
 
+- Activate `writing-for-agents`, then `rule-authoring`, before you write `AGENTS.md` or maintain `.agents/rules/index.md`. Keep detailed patterns in granular rule files.
 - Keep the final prompt concise, imperative, and scope-first.
-- For root, preserve the router shape: guidance, surface map, workflow routing, cross-surface contracts, validation routing, optional `opensrc`, docs update rule.
-- Keep phase skills out of every scoped `AGENTS.md`; invoke phases from the parent goal/handoff flow instead.
-- Route broader monorepo concerns back to the root prompt instead of repeating them in every scope.
-- If a seed prompt exists in the source repo, preserve repo-specific constraints while reconciling them with the detected pack set.
-- Keep `$docs-ingest-phase` invocation in prompt files, not in generated docs pages.
+- Preserve the router shape: guidance, surface map, workflow routing, cross-surface contracts, validation routing, optional `opensrc`, docs-update rule.
+- Keep phase skills and Finder wrappers out of every scoped `AGENTS.md`. Finder wrappers require explicit human invocation; other phases run from the parent goal or handoff.
+- If `AGENTS.md` already exists, keep its repository-specific constraints and reconcile them with the installed Packs.

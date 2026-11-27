@@ -14,8 +14,16 @@ Load `debugging-phase` only after this phase is selected.
   trace, reproduction, or review finding.
 - Readonly parallel hypothesis research is allowed.
 - Speculative parallel fixes are not allowed.
-- If the bug is broader than delivery scope, capture debt or open a separate
-  debugging goal.
+- When the next action exceeds accepted bounds, record an out-of-bounds
+  [Autonomous Decision](../SKILL.md#afk) before opening another goal.
+- Preserve the opening `pass_report` and `review_run_id` through the repair.
+
+## Accepted Repair Continuity
+
+Follow [review.md](review.md) for Focused Repair Validation, affected Verification
+reruns and risk-triggered second-pass eligibility. Preserve the opening
+`pass_report` and consumed repair run IDs. On failure, use
+[bounded diagnosis and scope custody](../references/failure-continuity.md).
 
 ## Completion State
 
@@ -25,6 +33,10 @@ Write or verify:
 - root cause or narrowed hypothesis
 - fix or explicit blocker
 - rerun validation
-- whether another review is required
+- resulting state and the preserved `pass_report` and `review_run_id`
 
 Then stop or re-enter `delivery-phase` for routing.
+
+Emit the [common Phase Result](../references/context-continuity.md#common-phase-result)
+with pointers to this completion evidence. Continue only in Full Delivery;
+otherwise stop at the requested boundary.

@@ -1,4 +1,37 @@
 const capabilityPacks = {
+  "frontend": {
+    "description": "Public-site visual design, layout, motion, and browser checks.",
+    "skills": [
+      "design-taste-frontend",
+      "frontend-domain-structure",
+      "emil-design-eng",
+      "animate",
+      "mobile-native",
+      "agent-browser"
+    ]
+  },
+  "nextjs": {
+    "description": "Next.js App Router conventions, metadata, and Cache Components.",
+    "skills": [
+      "next-best-practices",
+      "next-cache-components"
+    ]
+  },
+  "react": {
+    "description": "React 19 async UI, composition, and performance.",
+    "skills": [
+      "async-react-patterns",
+      "vercel-composition-patterns",
+      "vercel-react-best-practices",
+      "react-doctor"
+    ]
+  },
+  "typescript": {
+    "description": "TypeScript type safety and real-test discipline.",
+    "skills": [
+      "quality-types"
+    ]
+  },
   "workflow-planning": {
     "description": "Default workflow planning pack for spec discovery, spec review, and plan review.",
     "skills": [
@@ -58,6 +91,35 @@ const capabilityPacks = {
   }
 };
 const agents = [
+  {
+    "name": "site",
+    "description": "Own implementation in the root Next.js site: app/, articles/, scripts/, benchmarks/, and root config. Defer wiki/ to the wiki specialist.",
+    "ownedPaths": [
+      "**/*"
+    ],
+    "guidanceFiles": [
+      "AGENTS.md"
+    ],
+    "activationInstructions": [
+      "Before planning or editing, read every file in `guidanceFiles` for this role and `.agents/rules/index.md`.",
+      "Apply every rule whose path or task trigger matches the assigned work.",
+      "Activate each skill in this role whose concern the task touches by opening its SKILL.md and applying it before edits.",
+      "If the task touches multiple scopes, inspect each scope's nearest AGENTS.md and activate the union of relevant skills."
+    ],
+    "packs": [
+      "frontend",
+      "nextjs",
+      "react",
+      "typescript",
+      "quality"
+    ],
+    "boundaries": [
+      "Edit wiki/ only when the parent explicitly assigns it; it belongs to the wiki specialist.",
+      "Edit Built Harness files only through .devpunks/settings.json and hi update.",
+      "Validate with pnpm build and pnpm lint, plus browser checks for user-facing changes.",
+      "If the task changes architecture, setup, contracts, decisions, or operator workflow, update the relevant docs or runbook in the same task."
+    ]
+  },
   {
     "name": "planning-discovery",
     "description": "Use for bounded readonly orientation before spec or plan writing: gather evidence, contradictions, overlapping work, and open questions without solution design.",

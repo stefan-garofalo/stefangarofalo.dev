@@ -1,6 +1,6 @@
 # Wiki Guidance
 
-This file defines how any agent operates within `wiki/`. Read it before creating or modifying wiki content.
+This file defines how any agent operates within `wiki/`. Read it before creating or modifying wiki content. Before you edit, read [`../.agents/rules/index.md`](../.agents/rules/index.md) and apply every rule its triggers activate.
 
 ## Skill Routing
 

@@ -1,44 +1,63 @@
 # Backlog Sync
 
-Use this reference after the plan structure is complete.
+Use this reference only when an authoritative agent-ready `SPEC.md` exists at a
+verified stable blob URL and `write-backlog` has projected it into
+provider-native delivery items. Concrete planning follows exact provider
+readback.
 
-## Sync rules
+Backlog sync is eligible and in scope when the planning input retains that spec, its
+projection relation, and a request to maintain the relation. A planning-only
+request without retained projection records an explicit skip reason in
+`PLAN.md` and uses `task_identity_mode: planning-only` for every `Tn`. Mixing
+identity modes in one plan is invalid.
 
-Use the canonical backlog model from [../../write-backlog/assets/concepts/backlog-model.md](../../write-backlog/assets/concepts/backlog-model.md).
+## Task identity handoff
 
-Sync backlog at epic/story level, not at plan-task level.
+Use the backlog model owned by `write-backlog` at
+[backlog-model.md](https://github.com/wearedevpunks/skills/blob/main/skills/agnostic/requirements/write-backlog/assets/concepts/backlog-model.md).
+Read its [technical projection
+branch](../../write-backlog/references/technical-projection.md)
+when the handoff includes implementation Tasks. Those references own taxonomy,
+readiness, Task splitting, milestone rules, provider mutation, and readback.
 
-Defaults:
+Provider Tasks are the one execution graph. Before task synthesis, require the
+exact `write-backlog` readback for every reachable Task:
 
-- epic = one future `SPEC.md`
-- story = product-facing backlog item
-- task = internal `PLAN.md` execution unit only
+- stable provider Task ID and URL
+- stable parent Story identity and the same contextual `V*`
+- native blocker edges resolved by stable provider Task ID
+- immutable spec and Fog provenance links
 
-Task rules:
+`Tn` is a short plan alias for exactly one provider Task. Copy its ID into
+`backlog_item_id`, its URL into `backlog_item_url`, and translate each native
+blocker edge into `depends_on` through that one-to-one alias map. Preserve the
+Task's same `V*` membership in the plan context. Worker waves derive from these
+provider Tasks and native blockers, with disjoint `owned_paths` deciding which
+unblocked Tasks may run in parallel.
 
-- every task stores the owning story in `backlog_item_id` / `backlog_item_url`
-- multiple tasks may reference the same story
-- do not create a new backlog item only because a story needs multiple execution tasks
+Planning cannot create a second Task identity or private execution graph. When
+a required provider Task, milestone membership, parent, source link, or blocker
+edge is missing or stale, route the delta through `write-backlog` and resume
+only from its exact readback. Planning performs no provider mutation.
 
-Create or update backlog items only when:
+## Planning-only identity handoff
 
-- a required product-facing epic is missing
-- a required product-facing story is missing
-- native story blockers/order need sync
-- epic/story links to spec or plan context need refresh
+When provider projection is not retained, `Tn` is the only execution identity.
+Set `task_identity_mode: planning-only`, `backlog_item_id: not_applicable`,
+`backlog_item_url: not_applicable`, and `relation_mode: unprojected`. Record one
+nonempty `backlog_sync_skip_reason` on every task. In this mode, `depends_on`
+names other `Tn` identities in the same plan, and each task still carries exact
+ownership, validation, and evidence fields. Provider parent, milestone,
+provenance, blocker, mutation, and readback claims are absent because no
+provider projection exists.
 
-Do not turn epic or story bodies into execution handoffs.
+## Completion criterion
 
-If planning needs to backfill detail into the backlog:
-
-- prefer native hierarchy, blockers, state, labels, and links
-- keep bodies product-facing
-- reserve execution detail for repo artifacts
-
-Track hierarchy and dependencies natively when supported.
-
-Only use prose fallback when the provider cannot express the primitive natively.
-
-Record referenced or created epic/story ids and URLs back into the plan.
-
-Prefer the selected backlog system's native CLI or tool when available.
+Backlog sync is complete when the plan uses exactly one identity mode. In
+`provider-task` mode, every `Tn` resolves one stable provider Task ID and URL,
+every `depends_on` mirrors one native blocker edge, every Task retains its
+Story's `V*`, and provider readback proves the graph. In `planning-only` mode,
+every `Tn` carries the required `not_applicable` provider fields, `unprojected`
+relation mode, and a nonempty skip reason. Keep files, commands, tests, workers,
+and validation evidence in `PLAN.md`; keep projected provider bodies
+owner-ready and product-facing through `write-backlog`.

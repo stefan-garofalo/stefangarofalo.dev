@@ -1,53 +1,44 @@
 ---
 name: finder-phase
-description: Route loose oversized foggy work before requirements or delivery. Use when an idea is too large for one agent session, wrapped in fog, or needs backlog-native frontier shaping before requirements-phase.
+description: Run the shared human-driven Finder engine for one explicit Business or Functional intake.
 disable-model-invocation: true
 ---
 
-# Finder Phase
+# Finder Engine
 
-Harness phase wrapper for backlog-native frontier routing.
+One durable graph creates or resumes one Fog for an explicit Business Finder or
+Functional Finder invocation. Wrappers own their audience language and
+projection ceiling. This engine alone owns lifecycle, generic support work,
+resume routing, and bounded return.
 
-Use this before `requirements-phase` when the work is too big and too foggy to grill directly. Compose the lean `wayfinder` primitive, then delegate backlog materialization to `write-backlog`.
+## Bootstrap
 
-## Core Loop
+1. Read [the direct-composition contract](references/entrypoint-contract.md).
+2. Read [the state graph](references/state-graph.md) and
+   [runtime handoff](references/runtime-handoff.md).
+3. Reconstruct current state from fresh Fog, child, relation, immutable-evidence,
+   provider-readback, and handoff evidence. Treat a suggested route as advisory.
+4. Read [the router](phases/router.md) on every entry and cold resume.
+5. Load exactly one selected gate, or return the router's one blocked,
+   checkpoint, or terminal outcome.
+6. After the selected gate writes its durable handoff, stop or re-enter this
+   bootstrap.
 
-1. Establish the frontier.
-   - Name the loose idea, known evidence, backlog root, and any current fog or learning tickets.
-   - If the living backlog is unavailable, say so and use docs only as temporary evidence.
+The router owns transitions. Each gate owns only its bounded action.
+`$write-backlog` remains the sole physical provider mutation authority.
 
-2. Run route selection.
-   - Use `wayfinder` to classify the next kind: `fog`, `grilling`, `research`, `prototype`, `epic`, or `story`.
-   - Keep provider payload rules out of this phase.
+## Gates
 
-3. Place the route.
-   - Keep `fog` at the backlog root.
-   - For concrete non-fog work, choose or propose a module/milestone before backlog writing.
-   - Preserve epic/story delivery semantics.
+- [Ensure Fog](phases/ensure-fog.md)
+- [Generic Grilling](phases/grilling.md)
+- [Research support](phases/research.md)
+- [Prototype support](phases/prototype.md)
+- [Optional projection reconciliation](phases/reconcile.md)
+- [Bounded return](phases/return-target.md)
+- [Human steering](phases/human-steering.md)
 
-4. Materialize only when asked or already in scope.
-   - Use `write-backlog` for backlog taxonomy and provider payloads.
-   - Do not create provider tickets when the user asked only for routing.
+## Runtime references
 
-5. Close the frontier pass.
-   - Produce the updated frontier, selected route, evidence, open questions, and concise handoff.
-
-## Always-Needed Rules
-
-- The backlog root is the living map; wiki and grill artifacts are evidence.
-- `fog` is not delivery-eligible and is not a `SPEC.md` anchor.
-- `grilling`, `research`, and `prototype` must close into accepted decisions before they create or update implementation epics or stories.
-- `finder-phase` owns frontier lifecycle and root routing; `write-backlog` owns provider materialization.
-
-## References
-
-- Frontier lifecycle: [references/frontier-lifecycle.md](references/frontier-lifecycle.md)
-- Root routing: [references/root-routing.md](references/root-routing.md)
-- Backlog taxonomy and provider materialization: use the `write-backlog` skill.
-
-## Completion Criteria
-
-- The frontier is represented as backlog-root state or as a temporary evidence-backed handoff when provider state is unavailable.
-- The next route is selected and placed.
-- Any backlog writes were delegated to `write-backlog`.
-- The final handoff names the next skill or phase and any unresolved blocker.
+- [State graph](references/state-graph.md)
+- [Runtime handoff](references/runtime-handoff.md)
+- [Root routing boundary](references/root-routing.md)
