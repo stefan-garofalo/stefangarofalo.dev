@@ -178,9 +178,11 @@ const attachShader = (
 const pendingRelease = new WeakMap<HTMLCanvasElement, number>();
 
 // Ties a WebGL scene to the browser's context lifecycle. `boot` (re)builds
-// every GL resource and starts drawing: once now, and again whenever a lost
-// context is restored (Safari drops contexts on background, bfcache and
-// memory pressure). `halt` stops drawing while the context is gone. On
+// every GL resource and starts drawing: first in a task of its own, so scene
+// setup does not lengthen the task that runs every effect after hydration,
+// and again whenever a lost context is restored (Safari drops contexts on
+// background, bfcache and memory pressure). `halt` stops drawing while the
+// context is gone. On
 // cleanup the context is released a tick later, so client navigation never
 // piles up live contexts; a remount of the same canvas cancels the release.
 export const bindContextLifecycle = (
@@ -196,8 +198,9 @@ export const bindContextLifecycle = (
   };
   canvas.addEventListener("webglcontextlost", handleLost);
   canvas.addEventListener("webglcontextrestored", boot);
-  boot();
+  const firstBoot = window.setTimeout(boot, 0);
   return () => {
+    window.clearTimeout(firstBoot);
     canvas.removeEventListener("webglcontextlost", handleLost);
     canvas.removeEventListener("webglcontextrestored", boot);
     pendingRelease.set(
