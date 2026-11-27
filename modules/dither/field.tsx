@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 import {
   bindContextLifecycle,
-  createFullscreenProgram,
+  buildFullscreenProgram,
   GLSL_DITHER,
   observeTheme,
   pixelGridFor,
-  prefersReducedMotion,
   readColor,
+  rendersStill,
   toUnit,
 } from "./core";
 
@@ -72,7 +72,7 @@ export const DitherField = () => {
     if (!canvas || !gl) {
       return;
     }
-    const reducedMotion = prefersReducedMotion();
+    const still = rendersStill(gl);
     const startTime = performance.now();
     let uniforms: FieldUniforms | null = null;
     let columns = 1;
@@ -106,7 +106,7 @@ export const DitherField = () => {
       if (!uniforms) {
         return;
       }
-      const seconds = reducedMotion ? 4 : (now - startTime) / 1000;
+      const seconds = still ? 4 : (now - startTime) / 1000;
       gl.uniform2f(uniforms.resolution, columns, rows);
       gl.uniform1f(uniforms.time, seconds % 3600);
       gl.uniform1f(uniforms.scroll, window.scrollY / cssCell);
@@ -123,12 +123,14 @@ export const DitherField = () => {
     };
 
     const start = () => {
-      if (!animationFrame && uniforms && !reducedMotion && !document.hidden) {
+      if (!animationFrame && uniforms && !still && !document.hidden) {
         animationFrame = requestAnimationFrame(tick);
       }
     };
 
+    let cancelBuild: (() => void) | undefined;
     const halt = () => {
+      cancelBuild?.();
       cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       uniforms = null;
@@ -136,21 +138,19 @@ export const DitherField = () => {
     };
 
     const boot = () => {
-      const program = createFullscreenProgram(gl, FRAGMENT_SHADER);
-      if (!program) {
-        return;
-      }
-      uniforms = locateUniforms(gl, program);
-      measure();
-      applyPalette();
-      render(performance.now());
-      canvas.dataset.ready = "true";
-      start();
+      cancelBuild = buildFullscreenProgram(gl, FRAGMENT_SHADER, (program) => {
+        uniforms = locateUniforms(gl, program);
+        measure();
+        applyPalette();
+        render(performance.now());
+        canvas.dataset.ready = "true";
+        start();
+      });
     };
 
-    // Dust moves with the scroll, so a scroll repaints on the next frame.
+    // Moving dust follows the scroll, so a scroll repaints on the next frame.
     const handleScroll = () => {
-      if (!scrollFrame) {
+      if (!still && !scrollFrame) {
         scrollFrame = requestAnimationFrame(() => {
           scrollFrame = 0;
           render(performance.now());
@@ -181,6 +181,7 @@ export const DitherField = () => {
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
+      cancelBuild?.();
       cancelAnimationFrame(animationFrame);
       cancelAnimationFrame(scrollFrame);
       stopObservingTheme();

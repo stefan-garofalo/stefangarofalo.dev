@@ -13,9 +13,19 @@ export const NavOverlay = () => {
     if (!nav) {
       return;
     }
+    const hero = document.querySelector("main [data-under-nav]");
+    // Two thresholds, so a small scroll or an overscroll bounce near the top
+    // cannot flip the plate back and forth and restart its dither. The first
+    // decision on a page that opens floating rests without any dither.
     const update = () => {
-      const hero = document.querySelector("main [data-under-nav]");
-      nav.dataset.overlay = hero && window.scrollY < 24 ? "true" : "false";
+      const current = nav.dataset.overlay;
+      const floating = current === "true" || current === "rest";
+      const overlay = Boolean(hero) && window.scrollY < (floating ? 32 : 8);
+      if (current === undefined) {
+        nav.dataset.overlay = overlay ? "rest" : "false";
+      } else if (overlay !== floating) {
+        nav.dataset.overlay = String(overlay);
+      }
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

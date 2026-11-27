@@ -25,7 +25,6 @@ export const ArticleRouteHero = ({
       <div className="w-fit max-w-[min(100%,1080px)] cursor-auto">
         <h1
           className="m-0 max-w-[24ch] text-[clamp(34px,5vw,80px)] leading-[1] font-semibold tracking-[-0.045em] text-balance text-[var(--text-primary)]"
-          data-dither-hero=""
           data-knockout=""
         >
           {title}

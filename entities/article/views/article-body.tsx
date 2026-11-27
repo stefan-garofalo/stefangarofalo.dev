@@ -4,6 +4,7 @@ import { isValidElement } from "react";
 import type { ComponentPropsWithoutRef as ComponentProps, ReactNode } from "react";
 import remarkGfm from "remark-gfm";
 import { tokenize } from "sugar-high";
+import { readImageSize } from "../source";
 import { CopyCodeButton } from "./copy-code-button";
 
 // sugar-high's token kinds, in its own order; each colours through --sh-<kind>.
@@ -122,10 +123,21 @@ const MarkdownPre = ({ children, className = "", ...props }: ComponentProps<"pre
   </div>
 );
 
-const MarkdownImage = ({ alt = "", ...props }: ComponentProps<"img">) => (
+// Images sit below the hero, so they load lazily; lazy images are also left
+// out of the preloads a prefetch of this page would otherwise start.
+const MarkdownImage = ({ alt = "", src, ...props }: ComponentProps<"img">) => (
   // Markdown images carry no intrinsic size, which next/image requires.
   // oxlint-disable-next-line nextjs/no-img-element
-  <img alt={alt} className="my-8 h-auto w-full bg-[var(--surface)]" data-dither-in="" {...props} />
+  <img
+    alt={alt}
+    className="my-8 h-auto w-full bg-[var(--surface)]"
+    data-dither-in=""
+    decoding="async"
+    loading="lazy"
+    src={src}
+    {...readImageSize(String(src ?? ""))}
+    {...props}
+  />
 );
 
 const components = {

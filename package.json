@@ -15,7 +15,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^1.0.9",
     "geist": "1.7.2",
-    "next": "^16.2.11",
+    "next": "^16.4.6",
     "next-mdx-remote": "^6.0.0",
     "postcss": "^8.4.35",
     "react": "^19.2.1",

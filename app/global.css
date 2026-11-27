@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
  * Dithered pixel design system.
@@ -207,6 +206,14 @@ html:not([data-theme="light"]) .theme-only-light {
 
 .site-nav[data-overlay="true"] .site-nav-plate {
   animation: dither-vanish 420ms linear both;
+}
+
+/* A page that opens on a hero shows no plate, before script decides and once
+   it rests there, so the first paint does not dither a plate in and out. */
+html:has(main [data-under-nav]) .site-nav:not([data-overlay]) .site-nav-plate,
+.site-nav[data-overlay="rest"] .site-nav-plate {
+  animation: none;
+  visibility: hidden;
 }
 
 @keyframes dither-vanish {

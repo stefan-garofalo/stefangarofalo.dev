@@ -1,7 +1,7 @@
 export {
   bayerAt,
   bindContextLifecycle,
-  createFullscreenProgram,
+  buildFullscreenProgram,
   fbm,
   GLSL_DITHER,
   hashString,
@@ -11,6 +11,7 @@ export {
   prefersReducedMotion,
   readColor,
   readRamp,
+  rendersStill,
   toUnit,
 } from "./core";
 export type { Rgb } from "./core";

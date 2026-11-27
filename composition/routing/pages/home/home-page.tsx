@@ -15,7 +15,6 @@ export const HomePage = () => {
         <div className="frame relative z-10 flex flex-1 flex-col justify-center pt-[clamp(40px,8vh,96px)] pb-[clamp(112px,18vh,200px)]">
           <h1
             className="m-0 max-w-[11ch] text-[clamp(60px,9.2vw,148px)] leading-[0.9] font-semibold tracking-[-0.05em] text-[var(--text-primary)]"
-            data-dither-hero=""
             data-knockout=""
           >
             Stefan Garofalo
@@ -23,8 +22,6 @@ export const HomePage = () => {
           <div className="mt-[clamp(28px,4.5vh,48px)] max-w-[560px] min-[640px]:max-w-[min(560px,60vw)]">
             <div
               className="flex flex-col gap-4 text-[18px] leading-[1.6] text-[var(--text-primary)]"
-              data-dither-hero=""
-              data-dither-order="1"
               data-knockout=""
             >
               <p className="m-0">
@@ -47,7 +44,6 @@ export const HomePage = () => {
             <a
               className="pixel-button mt-9"
               data-dither-hero=""
-              data-dither-order="2"
               data-knockout="box"
               href="#articles"
             >

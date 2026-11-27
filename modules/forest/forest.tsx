@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import {
   bindContextLifecycle,
+  buildFullscreenProgram,
   buildKnockoutField,
-  createFullscreenProgram,
   GLSL_DITHER,
   isDayTheme,
   isKnockoutSettle,
@@ -12,9 +12,9 @@ import {
   knockoutBytes,
   observeTheme,
   pixelGridFor,
-  prefersReducedMotion,
   readColor,
   readRamp,
+  rendersStill,
   toUnit,
 } from "../dither";
 import { decodeForestLuminance, FOREST_SOURCE_HEIGHT, FOREST_SOURCE_WIDTH } from "./source-data";
@@ -386,11 +386,15 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
     let scene: { knockTexture: WebGLTexture | null; locations: SceneLocations } | null = null;
 
     const surface = container.closest<HTMLElement>("[data-dither-surface]") ?? container;
-    const reducedMotion = prefersReducedMotion();
+    const still = rendersStill(gl);
     const startTime = performance.now();
     let columns = 1;
     let rows = 1;
     let cssCell = 3;
+    // The hero's place in the page, measured on resize: reading layout every
+    // frame would force a reflow whenever the DOM had changed.
+    let surfaceTop = 0;
+    let surfaceHeight = 1;
     let knockTimer = 0;
     let wind = 0;
     let lastScrollY = window.scrollY;
@@ -400,6 +404,7 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
     let visible = true;
     const pointer = { active: 0, targetActive: 0, targetX: 0, targetY: 0, x: 0, y: 0 };
     const wakeSamples: WakeSample[] = [];
+    const wakeData = new Float32Array(WAKE_LENGTH * 4);
     let lastMove = { time: 0, x: 0, y: 0 };
     let palette = readScenePalette();
     let fromPalette = palette;
@@ -409,7 +414,8 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
     let toDay = day;
     let themeStart = -THEME_DURATION;
 
-    const uploadKnockout = (distance: Float32Array) => {
+    // Draws the glyph field for the current layout and uploads it as a texture.
+    const uploadKnockout = () => {
       if (!scene) {
         return;
       }
@@ -425,7 +431,7 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
         0,
         gl.LUMINANCE,
         gl.UNSIGNED_BYTE,
-        knockoutBytes(distance),
+        knockoutBytes(buildKnockoutField(container, columns, rows, cssCell)),
       );
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -444,7 +450,9 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
       canvas.style.width = `${grid.displayWidth}px`;
       canvas.style.height = `${grid.displayHeight}px`;
       gl.viewport(0, 0, columns, rows);
-      uploadKnockout(new Float32Array(columns * rows).fill(KNOCKOUT_RADIUS));
+      const hero = surface.getBoundingClientRect();
+      surfaceTop = hero.top + window.scrollY;
+      surfaceHeight = Math.max(hero.height, 1);
     };
 
     const render = (now: number) => {
@@ -452,7 +460,7 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
         return;
       }
       const { locations } = scene;
-      const seconds = reducedMotion ? 14 : ((now - startTime) / 1000) % 3600;
+      const seconds = still ? 14 : ((now - startTime) / 1000) % 3600;
       const themeProgress = Math.min(1, (now - themeStart) / THEME_DURATION);
       const eased = easeInOut(themeProgress);
       palette = mixPalette(fromPalette, toPalette, eased);
@@ -460,12 +468,11 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
       pointer.x += (pointer.targetX - pointer.x) * 0.2;
       pointer.y += (pointer.targetY - pointer.y) * 0.2;
       pointer.active += (pointer.targetActive - pointer.active) * 0.08;
-      const wakeData = new Float32Array(WAKE_LENGTH * 4).fill(99);
+      wakeData.fill(99);
       for (const [index, sample] of wakeSamples.entries()) {
         wakeData.set([sample.x, sample.y, sample.vx, (now - sample.time) / 1000], index * 4);
       }
-      const hero = surface.getBoundingClientRect();
-      const scroll = Math.min(1, Math.max(0, -hero.top / Math.max(hero.height, 1)));
+      const scroll = Math.min(1, Math.max(0, (window.scrollY - surfaceTop) / surfaceHeight));
 
       gl.uniform2f(locations.resolution, columns, rows);
       gl.uniform1f(locations.time, seconds);
@@ -480,7 +487,7 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
       gl.uniform3f(locations.pointer, pointer.x, pointer.y, pointer.active);
       gl.uniform4fv(locations.wake, wakeData);
       gl.uniform4fv(locations.forestBox, forestBoxFor(columns, rows));
-      gl.uniform1f(locations.reveal, reducedMotion ? 1 : Math.min(1, (now - startTime) / 2600));
+      gl.uniform1f(locations.reveal, still ? 1 : Math.min(1, (now - startTime) / 2600));
       gl.uniform3fv(locations.sky, palette.sky);
       gl.uniform3fv(locations.leaf, palette.leaf);
       gl.uniform3fv(locations.glow, palette.glow);
@@ -494,8 +501,8 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
     const syncKnockout = () => {
       window.clearTimeout(knockTimer);
       knockTimer = window.setTimeout(() => {
-        uploadKnockout(buildKnockoutField(container, columns, rows, cssCell));
-        if (reducedMotion) {
+        uploadKnockout();
+        if (still) {
           render(performance.now());
         }
       }, 60);
@@ -514,7 +521,7 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
     };
 
     const start = () => {
-      if (!scene || reducedMotion || animationFrame || !visible || document.hidden) {
+      if (!scene || still || animationFrame || !visible || document.hidden) {
         return;
       }
       animationFrame = requestAnimationFrame(tick);
@@ -525,10 +532,15 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
       animationFrame = 0;
     };
 
+    // A resize (a browser toolbar hiding on scroll, too) rebuilds the glyph
+    // field in the same frame, so the halos never blink out.
     const redraw = () => {
+      if (!scene) {
+        return;
+      }
       measure();
+      uploadKnockout();
       render(performance.now());
-      syncKnockout();
     };
 
     const toLocal = (event: PointerEvent) => {
@@ -573,8 +585,8 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
       fromDay = day;
       toPalette = readScenePalette();
       toDay = isDayTheme() ? 1 : 0;
-      themeStart = reducedMotion ? now - THEME_DURATION : now;
-      if (reducedMotion) {
+      themeStart = still ? now - THEME_DURATION : now;
+      if (still) {
         render(now);
       }
     };
@@ -617,29 +629,30 @@ export const DitherForest = ({ className = "" }: DitherForestProps) => {
 
     // While the context is lost the canvas is hidden (global.css keys the
     // .dither-canvas visibility off data-ready), never a black box.
+    let cancelBuild: (() => void) | undefined;
     const halt = () => {
+      cancelBuild?.();
       stop();
       scene = null;
       delete container.dataset.ready;
     };
 
     const boot = () => {
-      const program = createFullscreenProgram(gl, FRAGMENT_SHADER);
-      if (!program) {
-        return;
-      }
-      uploadForest(gl);
-      scene = { knockTexture: gl.createTexture(), locations: locateUniforms(gl, program) };
-      gl.uniform1i(scene.locations.forest, 0);
-      gl.uniform1i(scene.locations.knock, 1);
-      redraw();
-      container.dataset.ready = "true";
-      start();
+      cancelBuild = buildFullscreenProgram(gl, FRAGMENT_SHADER, (program) => {
+        uploadForest(gl);
+        scene = { knockTexture: gl.createTexture(), locations: locateUniforms(gl, program) };
+        gl.uniform1i(scene.locations.forest, 0);
+        gl.uniform1i(scene.locations.knock, 1);
+        redraw();
+        container.dataset.ready = "true";
+        start();
+      });
     };
 
     const releaseContext = bindContextLifecycle(canvas, gl, boot, halt);
 
     return () => {
+      cancelBuild?.();
       stop();
       window.clearTimeout(knockTimer);
       resizeObserver.disconnect();
