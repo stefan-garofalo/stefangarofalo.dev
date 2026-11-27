@@ -1,12 +1,11 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { GeistMono } from "geist/font/mono";
-import { GeistPixelSquare } from "geist/font/pixel";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DitherField, DitherReveal } from "../../../../modules/dither";
 import { AUTHOR, baseUrl, RSS_URL, SITE_DESCRIPTION, SITE_NAME, X_HANDLE } from "../../site";
+import { GeistMono, GeistPixelSquare } from "./fonts";
 import { Footer } from "./footer";
 import { Navbar } from "./nav";
 
