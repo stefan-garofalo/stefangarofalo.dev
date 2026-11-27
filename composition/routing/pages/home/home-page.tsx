@@ -25,12 +25,13 @@ export const HomePage = () => {
               data-knockout=""
             >
               <p className="m-0">
-                I&apos;m a software engineer at{" "}
+                I&apos;m a Founding Engineer at{" "}
                 <a className="pixel-link" href="https://devpunks.com">
                   Devpunks
                 </a>
-                . I&apos;ve spent the past four years building full-stack products, and these days I
-                focus on AI-driven development and agent engineering for real software teams.
+                , in the Collective Intelligence core team. I&apos;ve spent the past four years
+                building full-stack products, and these days I focus on AI-driven development and
+                agent engineering for real software teams.
               </p>
               <p className="m-0">
                 Here I write about what I learn along the way. I&apos;m passionate about programming
