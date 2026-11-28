@@ -30,7 +30,7 @@ export const HomePage = () => {
                   Devpunks
                 </a>{" "}
                 on the{" "}
-                <a className="pixel-link" href="https://collectiveintelligence.io">
+                <a className="pixel-link" href="https://collective-intelligence.io/">
                   Collective Intelligence
                 </a>{" "}
                 core team, with four years of experience as a full-stack engineer. I&apos;m part of
