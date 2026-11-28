@@ -28,18 +28,17 @@ export const HomePage = () => {
                 I&apos;m a Founding Engineer at{" "}
                 <a className="pixel-link" href="https://devpunks.com">
                   Devpunks
-                </a>
-                , in the Collective Intelligence core team. I&apos;ve spent the past four years
-                building full-stack products, and these days I focus on AI-driven development and
-                agent engineering for real software teams.
+                </a>{" "}
+                on the Collective Intelligence core team, with four years of experience as a
+                full-stack engineer. I&apos;m part of a high-agency team driving architecture and
+                feature decisions across the platform. I also build and maintain a software factory.
               </p>
               <p className="m-0">
-                Here I write about what I learn along the way. I&apos;m passionate about programming
-                and science. Huge{" "}
+                I love programming and science. Huge{" "}
                 <a className="pixel-link" href="https://effect.website/">
                   Effect
                 </a>{" "}
-                fan. Football fan too.
+                fan, football fan too.
               </p>
             </div>
             <a
