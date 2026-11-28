@@ -29,13 +29,17 @@ export const HomePage = () => {
                 <a className="pixel-link" href="https://devpunks.com">
                   Devpunks
                 </a>{" "}
-                on the Collective Intelligence core team, with four years of experience as a
-                full-stack engineer. I&apos;m part of a high-agency team driving architecture and
-                feature decisions across the platform. I also build and maintain a software factory.
+                on the{" "}
+                <a className="pixel-link" href="https://collectiveintelligence.io">
+                  Collective Intelligence
+                </a>{" "}
+                core team, with four years of experience as a full-stack engineer. I&apos;m part of
+                a high-agency team driving architecture and feature decisions across the platform. I
+                also build and maintain a software factory.
               </p>
               <p className="m-0">
                 I love programming and science. Huge{" "}
-                <a className="pixel-link" href="https://effect.website/">
+                <a className="pixel-link" href="https://effect.website">
                   Effect
                 </a>{" "}
                 fan, football fan too.
