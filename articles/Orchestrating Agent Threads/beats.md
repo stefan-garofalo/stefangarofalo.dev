@@ -1,0 +1,3 @@
+# Orchestrating Agent Threads
+
+One long-lived agent thread coordinated six parallel coding threads across an engine rewrite, a shared chat SDK rewrite, and their customer rollouts, tracking 78 pull requests. Starting from a Home Repo gave that agent access to every repository, while running those dependent streams in parallel exposed a coordination bottleneck: the thread spent 26 hours blocked on question dialogs, ran 309 `sleep` loops, and drifted on merge rules across five context compactions. Coordinating cross-dependent agent threads reliably requires an explicit orchestration protocol that persists state on disk, delegates waits, and reserves human attention for a short list of gates.
