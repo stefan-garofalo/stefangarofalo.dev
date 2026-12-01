@@ -1,0 +1,89 @@
+---
+title: Engineering Article Playbook
+description: Six-stage procedure, theory discipline, humanizer checks, and TkDodo eng-to-eng wording rubric distilled from Orchestrating Agent Threads.
+surface: project
+permission: project
+---
+
+Reusable procedure for turning raw writing notes (`articles/<dir>/fragments.md`) into a published engineering article (`articles/<dir>/article-v2.md`). Distilled from the full production retro of *Orchestrating Agent Threads* ([PR #1](https://github.com/stefan-garofalo/stefangarofalo.dev/pull/1)).
+
+## Six-stage pipeline
+
+Run these stages in order. Never skip directly from `fragments.md` to final prose, and never collapse the humanizer pass and the TkDodo voice pass into the initial draft.
+
+### 1. Mine and lock the conceptual spine (`beats.md`)
+
+- Start from `fragments.md` and write one beat at a time (`writing-beats`).
+- Anchor Beat 1 in a plain conceptual claim and any prerequisite pattern (for example, the Home Repo pattern), never a personal story, calendar timeline, or private repo log.
+- Reorder and tighten once all beats exist so every arc earns its place before touching layout or prose.
+- **Done when:** every beat states one transferable claim with zero private project names or diary narration.
+
+### 2. Shape the page and verify claims (`shape.md`)
+
+- Map every beat into explicit sections (`writing-shape`), naming the page promise, voice contract, tables, and concrete walkthroughs.
+- Elevate the lowest-barrier prerequisite early so readers see immediately how little tooling they need to start.
+- Verify every external harness, tool name, or capability table against primary docs or upstream issues before drafting.
+- Pick the opening register explicitly: conversational engineer-to-engineer (`tkdodo.eu`) paired with direct pattern teaching (`aihero.dev`).
+- **Done when:** every beat maps to a section and every external claim has a primary source.
+
+### 3. Write the first complete canonical draft (`article-v2.md`)
+
+- Draft straight from `shape.md` into `articles/<dir>/article-v2.md` with valid frontmatter (`slug`, `title`, `publishedAt`, `summary`, `author`; omit `image` to fall back to `/og?title=...`).
+- Wrap angle-bracket placeholders like `` `<PR>` `` and `` `<commit>` `` in inline code so `next-mdx-remote` never parses them as JSX tags.
+- Validate buildability immediately with `pnpm lint && pnpm build` and confirm `/blog/<slug>` appears in the SSG output.
+- **Done when:** the draft covers the whole shape and builds cleanly.
+
+### 4. Strip private machinery and enforce theory framing
+
+This is the highest-leverage editing pass. When an article grows out of your own workflow or internal skills, implementation machinery leaks into the prose. Audit every paragraph against these four rules:
+
+| Failure mode | Why it happens | Rule to apply | Real example from retro |
+| --- | --- | --- | --- |
+| **Leaked internal skill modes** | Internal orchestration skills have intake routers (`solo` vs `orchestrate`), so "not orchestrating" gets promoted into a capitalized primitive. | Drop non-pattern modes from the primitives list and call them by their plain name. | Deleted `Solo Thread` from the primitives table, removed the fallback line, and deleted the duplicate "When should a task stay solo?" FAQ; used `single thread` / `regular thread`. |
+| **Assumed software machinery** | Drafting from an active skill makes behaviors sound built-in (`"Every task starts..."`, `"falls back to..."`) as if selling a product. | Teach theory prescriptively: state what the pieces are and how you tell them to behave. | Changed `"Every task starts in one entry thread"` -> `"Start in a regular thread"`, `"Keep all state in..."` -> `"Put all of that state in..."`. |
+| **Unanchored custom nouns** | Naming a role (`Worker`) without mapping it to a familiar runtime concept makes the setup feel heavier than it is. | Anchor every role in the primitive the reader already uses. | Made explicit in both table and prose that `Workers` are just short-lived subagents inside a Track or Orchestrator thread. |
+| **Setup mechanics vs. invariants** | Private habits (rebase choreography, secret channels, custom verification taxonomies, adapter files, over-capitalized jargon) bloat a transferable post. | Keep the invariant; delete the mechanical step and bespoke taxonomy. | Cut `"When upstream moves, the Track rebases..."`, kept `"so the Orchestrator never resolves code conflicts on a Track's behalf"`. Cut private secret channels and replaced `"browser check / behavioral test / model checking"` with `"end-to-end tests"`. |
+
+- **Done when:** every remaining rule is transferable to another engineer's setup without reading your private skills.
+
+### 5. Paragraph-by-paragraph `blader/humanizer` v4.0.0 audit
+
+Challenge every paragraph individually, then run a regex verification pass:
+
+- **Zero punctuation crutches:** no em dashes, en dashes, or curly quotes. Use periods, commas, colons, or parentheses.
+- **Zero decorative bolding:** no bold words in prose and no `**Label:**` bullet lists. Use plain text and inline code for filenames and wire tokens.
+- **Direct statements:** cut `not X, but Y`, `rather than`, `instead of`, staged openers (`"There is one catch..."`, `"Here's what that looks like in practice."`), one-line recap closers, forced triads, and shallow `-ing` tails.
+- **Active actors and plain verbs:** replace passive constructions (`"incoming messages are judged"`) and misattributed actors (`"the Ledger marks"`) with active agents (`"order incoming messages"`, `"the Orchestrator marks"`). Use `is`, `are`, `has`, `runs`, `waits`, `breaks`; cut `serves as`, `operates as`, `functions as`, `acts as`, `boasts`, `features`, `offers`.
+- **No AI buzzwords or filler:** cut `crucial`, `pivotal`, `robust`, `landscape`, `interplay`, `intricate`, `underscore`, `highlight`, `showcase`, `delve`, `enhance`, `quietly`, `unlock`, `invariants`, `dimensions`, `actually`, `basically`.
+
+Run this grep check on `articles/<dir>/article-v2.md` and require **0 matches**:
+
+```text
+—|–| -- |“|”|’|\*\*|crucial|pivotal|robust|landscape|interplay|intricate|underscore|highlight|showcase|delve|enhance|align with|meticulous|quietly|enduring|valuable|actually|basically|serves as|operates as|functions as|acts as|boasts|features|offers|rather than|instead of|unlock|invariants|dimensions
+```
+
+- **Done when:** every paragraph passes manual inspection and the grep returns 0 matches.
+
+### 6. Final TkDodo eng-to-eng wording pass
+
+After the structure is lean and humanizer-clean, do one dedicated pass purely for spoken engineer-to-engineer cadence (the `tkdodo.eu` register):
+
+- **Use natural contractions and direct address:** `you don't`, `it's`, `can't`, `hasn't`. Talk peer-to-peer, never like a spec or RFC.
+- **Break dense multi-clause lists into short punches:** when listing failure modes or rules, let each failure land as its own crisp sentence instead of cramming four clauses into one sentence.
+- **Trade documentationese for spoken engineering verbs:**
+
+| Stiff documentation phrasing | TkDodo eng-to-eng rewrite |
+| --- | --- |
+| `The model splits work across three roles:` | `The whole setup comes down to three roles:` |
+| `durable branch lifecycle` | `own a long-running branch` |
+| `which gives you idempotence out of a Markdown file` | `so duplicate messages become a no-op` |
+| `throw away the entire chat transcript` | `nuke the whole chat transcript` |
+| `Design the Orchestrator around the assumption that you're away` | `Assume you're away from the keyboard between check-ins.` |
+| `ambiguous cases count as gated` | `when in doubt, it waits` |
+| `serializes deploys to the same target` | `deploys to the same target run one at a time` |
+| `Multi-thread orchestration uses more tokens` | `Multi-thread orchestration burns more tokens` |
+| `open a subagent thread to steer a complex scope` | `jump into a subagent thread to steer a messy change` |
+
+- **Re-run the Stage 5 grep check** after this pass: conversational rewrites often re-introduce filler words like `actually`, `basically`, or staged lead-ins (`"Here's what that looks like in practice"`).
+- **Re-run `pnpm lint && pnpm build`** and confirm clean compilation and SSG prerendering before pushing.
+- **Done when:** every paragraph reads out loud like one senior engineer explaining a pattern to another, grep returns 0 matches, and `pnpm lint && pnpm build` passes.

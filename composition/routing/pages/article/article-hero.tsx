@@ -1,4 +1,4 @@
-import { WorkflowMap } from "../../../../entities/article";
+import { ArticleScene, sceneHintFor } from "../../../../entities/article";
 
 interface ArticleRouteHeroProps {
   author: string;
@@ -20,7 +20,7 @@ export const ArticleRouteHero = ({
     data-dither-surface=""
     data-under-nav=""
   >
-    <WorkflowMap seed={seed} />
+    <ArticleScene slug={seed} />
     <div className="frame relative z-20 pb-[clamp(40px,8vh,96px)]">
       <div className="w-fit max-w-[min(100%,1080px)] cursor-auto">
         <h1
@@ -45,7 +45,7 @@ export const ArticleRouteHero = ({
       className="font-pixel absolute right-[var(--frame)] bottom-[clamp(24px,4vh,44px)] z-20 m-0 text-[14px] text-[var(--text-secondary)] max-[767px]:hidden"
       data-knockout=""
     >
-      Click the map to reroute the agent.
+      {sceneHintFor(seed)}
     </p>
   </header>
 );

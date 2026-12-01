@@ -2,6 +2,8 @@
 
 /*
  * Dithered pixel design system.
+ * Near-monotone with one lilac accent: links, selection, focus, the moving
+ * agent in the scenes and the lead marks in article figures.
  * Night (dark) and day (light) share one set of roles. The canvas scenes
  * read the --sky, --leaf, --glow, --land, --water and --route tokens, so a
  * theme change repaints the forest and the map from these values.
@@ -12,9 +14,9 @@
   --surface-strong: #171a1e;
   --text-primary: #eceef0;
   --text-secondary: #959ca4;
-  --accent: #eef0f2;
+  --accent: #b8a0d9;
   --accent-ink: #060708;
-  --focus: #eef0f2;
+  --focus: #b8a0d9;
 
   --sky-0: #040506;
   --sky-1: #0b0e12;
@@ -43,7 +45,7 @@
   --shimmer: #2c343d;
   --route: #f4f6f8;
   --route-dim: #4d5762;
-  --agent: #ffffff;
+  --agent: #b8a0d9;
 
   --field-dust: #12161a;
 
@@ -51,7 +53,7 @@
   --sh-identifier: #c7ccd2;
   --sh-sign: #747c85;
   --sh-string: #ffffff;
-  --sh-keyword: #9aa3ad;
+  --sh-keyword: #b8a0d9;
   --sh-comment: #5c646d;
   --sh-jsxliterals: #c7ccd2;
   --sh-property: #dfe3e7;
@@ -87,9 +89,9 @@
   --surface-strong: #d4d8dc;
   --text-primary: #0a0b0d;
   --text-secondary: #545a61;
-  --accent: #0a0b0d;
+  --accent: #72558f;
   --accent-ink: #eceef0;
-  --focus: #0a0b0d;
+  --focus: #72558f;
 
   --sky-0: #d3d7db;
   --sky-1: #dfe2e5;
@@ -118,7 +120,7 @@
   --shimmer: #f6f7f8;
   --route: #0a0b0d;
   --route-dim: #8d949b;
-  --agent: #0a0b0d;
+  --agent: #72558f;
 
   --field-dust: #dfe2e5;
 
@@ -126,7 +128,7 @@
   --sh-identifier: #2b3036;
   --sh-sign: #6b727a;
   --sh-string: #000000;
-  --sh-keyword: #4d545b;
+  --sh-keyword: #72558f;
   --sh-comment: #7d848b;
   --sh-jsxliterals: #2b3036;
   --sh-property: #1c2025;
@@ -425,7 +427,7 @@ body > footer {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--text-primary);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -449,7 +451,7 @@ body > footer {
 }
 
 .post-card:focus-visible .post-card-map::after {
-  outline-color: var(--text-primary);
+  outline-color: var(--accent);
 }
 
 .post-card-cta {
@@ -486,7 +488,7 @@ body > footer {
 
 .route-map-surface {
   cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M9 0h3v8H9zM9 13h3v8H9zM0 9h8v3H0zM13 9h8v3h-8z'/%3E%3Cpath fill='%23ffb03b' d='M10 1h1v6h-1zM10 14h1v6h-1zM1 10h6v1H1zM14 10h6v1h-6z'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M9 0h3v8H9zM9 13h3v8H9zM0 9h8v3H0zM13 9h8v3h-8z'/%3E%3Cpath fill='%23b8a0d9' d='M10 1h1v6h-1zM10 14h1v6h-1zM1 10h6v1H1zM14 10h6v1h-6z'/%3E%3C/svg%3E")
       10 10,
     crosshair;
 }
@@ -562,6 +564,32 @@ body > footer {
 
 .route-hud span:last-child {
   color: var(--text-secondary);
+}
+
+.mesh-hud span:not(:first-child) {
+  color: var(--text-secondary);
+}
+
+.mesh-hud span:nth-child(2) {
+  color: var(--text-primary);
+}
+
+.route-label.mesh-label[data-state="active"] {
+  color: var(--accent);
+}
+
+/* Mesh labels move with the scene, so a background outline keeps them legible
+   instead of a knockout. */
+.mesh-label {
+  text-shadow:
+    1px 0 var(--background),
+    -1px 0 var(--background),
+    0 1px var(--background),
+    0 -1px var(--background),
+    2px 0 var(--background),
+    -2px 0 var(--background),
+    0 2px var(--background),
+    0 -2px var(--background);
 }
 
 @media (max-width: 767px) {
@@ -977,7 +1005,7 @@ input[type="email"] {
   }
 
   .post-card:hover .post-card-map::after {
-    outline-color: var(--text-primary);
+    outline-color: var(--accent);
   }
 
   .post-card:hover .post-card-cta {
