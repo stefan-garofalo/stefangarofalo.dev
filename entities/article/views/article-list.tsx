@@ -2,15 +2,15 @@ import Link from "next/link";
 import { ScrambleText } from "../../../modules/dither";
 import { byNewest, formatDate, getBlogPosts } from "../source";
 import type { Article } from "../source";
-import { WorkflowMap } from "./workflow-map/workflow-map";
+import { ArticleScene } from "./article-scene";
 
 interface BlogPostsProps {
   headingLevel?: "h2" | "h3";
   posts?: Article[];
 }
 
-// Each article gets its own terrain: the map is seeded by the slug, and its
-// agent keeps searching its routes while the card is on screen.
+// Each article gets its own scene: its own, or a map seeded by the slug that
+// keeps running while the card is on screen.
 export const BlogPosts = ({ headingLevel = "h2", posts }: BlogPostsProps = {}) => {
   const Heading = headingLevel;
   const allPosts = (posts ?? getBlogPosts()).toSorted(byNewest);
@@ -28,7 +28,7 @@ export const BlogPosts = ({ headingLevel = "h2", posts }: BlogPostsProps = {}) =
               className="post-card-map relative aspect-[16/10] overflow-hidden bg-[var(--surface)]"
               data-dither-in=""
             >
-              <WorkflowMap mode="preview" seed={post.slug} />
+              <ArticleScene mode="preview" slug={post.slug} />
             </div>
             <div className="flex flex-col gap-5">
               <Heading

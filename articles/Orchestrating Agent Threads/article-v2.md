@@ -4,6 +4,7 @@ title: Orchestrating agent threads
 publishedAt: 2026-11-30
 summary: Once your agent harness supports cross-thread messaging, orchestrating parallel coding threads across repos comes down to two Markdown files, an AFK event loop, and a short list of human gates.
 author: Stefan Garofalo
+image: /images/orchestrating-agent-threads/article-hero-og.png
 ---
 
 The [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern) is great when you work across several repositories. One starting directory holds your skills, shared docs, and pointers to sibling repos, so a single agent session can clone what it needs and open worktrees per feature.
@@ -27,6 +28,8 @@ The whole setup comes down to three roles:
 | Worker | Short lived | Subagent inside a Track or Orchestrator thread for a check, test run, or async wait |
 
 Tracks are real, durable threads because each one needs its own history, git worktree, and branch inside its repo. You also want to be able to open any Track yourself and steer it when something gets tricky. Workers are just subagents inside a Track or Orchestrator thread. They do one quick job and stay out of your inbox, so the parent thread stays free to react to new events.
+
+![An Orchestrator in the Home Repo reads charter.md and ledger.md every turn and briefs one Track per repo; Tracks in auth-sdk, web-app and billing-worker report state changes such as ready #18 @ a1b2c3d, and short-lived Workers run checks under both](/images/orchestrating-agent-threads/01-three-primitives.png)
 
 ## All you need is cross-thread messaging
 
@@ -61,6 +64,8 @@ That beats the two rules people usually try first. Counting PRs doesn't work: fo
 
 Starting in one thread doesn't lock you in. If the task grows into coupled work across repos, fork that thread's history into a new Track with a short handoff and let the original thread take over as the Orchestrator.
 
+![A grid of scope coupling against size: only many cross-dependent scopes at large size call for an Orchestrator with Tracks; every other cell stays a single thread, which forks into a Track when it grows. Counting PRs and asking the model whether the task fits in context are struck out](/images/orchestrating-agent-threads/02-when-to-orchestrate.png)
+
 ## Two Markdown files on disk
 
 A long-lived Orchestrator will outlive its context window. If your rules or track status only live in chat history, the first compaction wipes out your merge policies and you start getting duplicate or stale updates.
@@ -89,6 +94,8 @@ You can nuke the whole chat transcript, open a fresh session, point it at `chart
 
 If you've read [Reliable agent workflows need state machines](/blog/reliable-agent-workflows-need-state-machines), this will look familiar: it's a Durable Workflow Graph one level up. Setup runs once to write `charter.md`, split the work, and spin up Tracks. After that, every incoming message wakes the Orchestrator up, it reads disk, decides the next step, and goes back to sleep.
 
+![One Orchestrator turn: an event wakes it, it reads charter.md and ledger.md, skips the event if the ledger shows it as handled, otherwise writes the new state to ledger.md before acting, then goes idle until the next event](/images/orchestrating-agent-threads/03-orchestrator-turn.png)
+
 ## Staying non-blocking
 
 ### The AFK event loop
@@ -98,6 +105,8 @@ Assume you're away from the keyboard between check-ins. That means the Orchestra
 Each turn handles one event (a Track update, a PR change, a Worker result, or a message from you), updates `ledger.md`, and finishes right away. Anything that keeps a turn open while waiting breaks the whole thing, because messages from other Tracks pile up unread behind it. An interactive prompt waiting on you, a `sleep` loop polling CI, or a slow inline test all freeze the coordinator the same way.
 
 So don't wait inline. Hand waits and checks to async Workers, let the Orchestrator make routine calls it can easily revert, and drop anything that needs you into a `Needs-you` list in `ledger.md`. Only the Track waiting on you pauses; every other Track keeps moving.
+
+![Two sixty-minute timelines. Blocking: the Orchestrator waits inline on one question for 42 minutes while ready messages from auth-sdk and billing-worker sit unread. AFK loop: the question becomes N1, only web-app waits, and auth-sdk and billing-worker merge, deploy and verify through short Orchestrator turns](/images/orchestrating-agent-threads/04-blocking-vs-afk.png)
 
 ### How Tracks report in
 
@@ -141,6 +150,8 @@ Once a PR merges, the Orchestrator takes over the rollout. Deploys to the same t
 Green CI and a finished deploy only prove that the build packaged and uploaded. Once the new version is up, a Worker runs end-to-end tests against it.
 
 Suppose `auth-sdk` and `web-app` are running in parallel. `web-app` finishes a new user-facing banner and sends `ready #42 @ 9f8e7d6`. User-facing changes sit behind a human gate in `charter.md`, so the Orchestrator writes `gated (N1)` to `ledger.md`, puts `N1` in the report, and stops. Ten minutes later, `auth-sdk` sends `ready #18 @ a1b2c3d` for an internal token fix. The Orchestrator wakes up, checks that CI is green on `a1b2c3d` and the branch head hasn't moved, merges the PR on its own, kicks off the staging deploy, and hands the wait to a Worker. Once staging is live, another Worker runs end-to-end tests against it and marks `auth-sdk` as verified, all while `N1` sits waiting for you.
+
+![Sequence diagram: web-app reports ready #42, the Orchestrator writes gated N1 to ledger.md and lists it under Needs you; ten minutes later auth-sdk reports ready #18, the Orchestrator merges the verified commit, a Worker watches the staging deploy and runs end-to-end tests, and auth-sdk is marked verified while N1 still waits](/images/orchestrating-agent-threads/05-worked-example.png)
 
 ## Tradeoffs and getting started
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { BlogPosting, WithContext } from "schema-dts";
-import { ArticleBody, formatDate, getBlogPosts } from "../../../../entities/article";
+import { ArticleBody, formatDate, getBlogPosts, sceneAltFor } from "../../../../entities/article";
 import type { Article } from "../../../../entities/article";
 import { AUTHOR, baseUrl, PROFILE_LINKS, RSS_URL, SITE_NAME, X_HANDLE } from "../../site";
 import { ArticleRouteHero } from "./article-hero";
@@ -37,7 +37,7 @@ export const generateArticleMetadata = async ({ params }: ArticleRouteProps): Pr
   const images = [
     {
       ...OG_IMAGE_SIZE,
-      alt: `${title} article hero showing an ASCII workflow graph from start to completion`,
+      alt: `${title} article hero showing ${sceneAltFor(slug)}`,
       url: imageUrl(article),
     },
   ];
