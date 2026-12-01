@@ -4,8 +4,10 @@ import { isValidElement } from "react";
 import type { ComponentPropsWithoutRef as ComponentProps, ReactNode } from "react";
 import remarkGfm from "remark-gfm";
 import { tokenize } from "sugar-high";
-import { readImageSize } from "../source";
+import { lightVariantOf, readImageSize } from "../source";
 import { CopyCodeButton } from "./copy-code-button";
+import { ImageViewer } from "./image-viewer";
+import type { ViewerImage } from "./image-viewer";
 
 // sugar-high's token kinds, in its own order; each colours through --sh-<kind>.
 const TOKEN_KINDS = [
@@ -124,21 +126,20 @@ const MarkdownPre = ({ children, className = "", ...props }: ComponentProps<"pre
 );
 
 // Images sit below the hero, so they load lazily; lazy images are also left
-// out of the preloads a prefetch of this page would otherwise start.
-const MarkdownImage = ({ alt = "", src, ...props }: ComponentProps<"img">) => (
-  // Markdown images carry no intrinsic size, which next/image requires.
-  // oxlint-disable-next-line nextjs/no-img-element
-  <img
-    alt={alt}
-    className="my-8 h-auto w-full bg-[var(--surface)]"
-    data-dither-in=""
-    decoding="async"
-    loading="lazy"
-    src={src}
-    {...readImageSize(String(src ?? ""))}
-    {...props}
-  />
-);
+// out of the preloads a prefetch of this page would otherwise start. A figure
+// with a day variant renders both, and the theme hides the one that does not
+// match (a hidden lazy image is never fetched). A click opens the viewer.
+const MarkdownImage = ({ alt = "", src }: ComponentProps<"img">) => {
+  const source = String(src ?? "");
+  const light = lightVariantOf(source);
+  const images: ViewerImage[] = light
+    ? [
+        { src: source, theme: "theme-only-dark", ...readImageSize(source) },
+        { src: light, theme: "theme-only-light", ...readImageSize(light) },
+      ]
+    : [{ src: source, theme: "", ...readImageSize(source) }];
+  return <ImageViewer alt={alt} images={images} />;
+};
 
 const components = {
   a: MarkdownLink,

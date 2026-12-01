@@ -48,29 +48,75 @@ const rows = [
 rows.forEach((row, index) => {
   const y = firstRow + index * step;
   if (row.divider) {
-    el("line", { x1: 48, x2: 1152, y1: y, y2: y, stroke: C.dim, "stroke-width": 1, "stroke-dasharray": "8 8" });
+    el("line", {
+      x1: 48,
+      x2: 1152,
+      y1: y,
+      y2: y,
+      stroke: C.dim,
+      "stroke-width": 1,
+      "stroke-dasharray": "8 8",
+    });
     text(600, y + 5, row.divider, { size: 13, fill: C.muted, anchor: "middle", knockout: true });
     return;
   }
   if (row.self) {
     const sx = x[row.self];
-    arrow([[sx + 8, y - 12], [sx + 48, y - 12], [sx + 48, y + 12], [sx + 12, y + 12]], { tone: "route" });
+    arrow(
+      [
+        [sx + 8, y - 12],
+        [sx + 48, y - 12],
+        [sx + 48, y + 12],
+        [sx + 12, y + 12],
+      ],
+      { tone: "route" },
+    );
     text(sx + 60, y + 5, row.label, { size: 13, fill: C.text });
     return;
   }
   const from = x[row.from];
   const to = x[row.to];
   const direction = Math.sign(to - from);
-  arrow([[from + direction * 8, y], [to - direction * 8, y]], {
-    tone: row.tone,
-    dashed: row.dashed,
-    dotted: row.dotted,
+  arrow(
+    [
+      [from + direction * 8, y],
+      [to - direction * 8, y],
+    ],
+    {
+      tone: row.tone,
+      dashed: row.dashed,
+      dotted: row.dotted,
+    },
+  );
+  text((from + to) / 2, y - 10, row.label, {
+    size: 13,
+    fill: C.text,
+    anchor: "middle",
+    knockout: true,
   });
-  text((from + to) / 2, y - 10, row.label, { size: 13, fill: C.text, anchor: "middle", knockout: true });
 });
 
 // N1 stays open on your side for the whole sequence.
 const n1Top = firstRow + 2 * step + 12;
-el("rect", { x: x.you - 9, y: n1Top, width: 18, height: lastY - n1Top - 40, fill: "url(#d-accent-4)" });
-el("rect", { x: x.you - 9, y: n1Top, width: 18, height: lastY - n1Top - 40, fill: "none", stroke: C.accent, "stroke-width": 1.5 });
-text(x.you, lastY - 12, "N1 still waits", { size: 13, fill: C.text, anchor: "middle", knockout: true });
+el("rect", {
+  x: x.you - 9,
+  y: n1Top,
+  width: 18,
+  height: lastY - n1Top - 40,
+  fill: "url(#d-accent-4)",
+});
+el("rect", {
+  x: x.you - 9,
+  y: n1Top,
+  width: 18,
+  height: lastY - n1Top - 40,
+  fill: "none",
+  stroke: C.accent,
+  "stroke-width": 1.5,
+});
+text(x.you, lastY - 12, "N1 still waits", {
+  size: 13,
+  fill: C.text,
+  anchor: "middle",
+  knockout: true,
+});

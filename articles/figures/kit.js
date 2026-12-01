@@ -1,22 +1,39 @@
-// Shared drawing kit for the article figures. Each figure script calls
-// figure(width, height, title) and then draws with the helpers below.
-// Colours are the site's night tokens (app/global.css), so the PNGs sit on
-// the article page like the hero.
+// Shared drawing kit for the article figures (see build.mjs). Each figure
+// script calls figure(width, height, title) and then draws with the helpers
+// below.
+// Colours are the site's tokens (app/global.css): night by default, day when
+// build.mjs sets FIGURE_THEME to "light". The article page shows the variant
+// that matches the reader's theme.
 
 const NS = "http://www.w3.org/2000/svg";
-const C = {
-  bg: "#0d0f11",
-  deep: "#060708",
-  strong: "#171a1e",
-  text: "#eceef0",
-  muted: "#959ca4",
-  line: "#343d47",
-  lineStrong: "#7d8994",
-  route: "#f4f6f8",
-  // The site accent (--accent): marks the Orchestrator, its turns and the human gate.
-  accent: "#b8a0d9",
-  dim: "#4d5762",
+const PALETTES = {
+  dark: {
+    bg: "#0d0f11",
+    deep: "#060708",
+    strong: "#171a1e",
+    text: "#eceef0",
+    muted: "#959ca4",
+    line: "#343d47",
+    lineStrong: "#7d8994",
+    route: "#f4f6f8",
+    // The site accent (--accent): marks the lead role, its turns and the human gate.
+    accent: "#b8a0d9",
+    dim: "#4d5762",
+  },
+  light: {
+    bg: "#e1e4e7",
+    deep: "#eceef0",
+    strong: "#d4d8dc",
+    text: "#0a0b0d",
+    muted: "#545a61",
+    line: "#98a0a7",
+    lineStrong: "#3b4248",
+    route: "#0a0b0d",
+    accent: "#72558f",
+    dim: "#8d949b",
+  },
 };
+const C = PALETTES[globalThis.FIGURE_THEME ?? "dark"];
 const PX = 3;
 const PIXEL = "'Geist Pixel', 'Geist Mono', monospace";
 const MONO = "'Geist Mono', monospace";
@@ -68,11 +85,7 @@ const marker = (defs, id, color) => {
     },
     defs,
   );
-  el(
-    "path",
-    { d: "M2 1 L11 7 L2 13", fill: "none", stroke: color, "stroke-width": 2 },
-    head,
-  );
+  el("path", { d: "M2 1 L11 7 L2 13", fill: "none", stroke: color, "stroke-width": 2 }, head);
 };
 
 const figure = (width, height, title) => {
@@ -235,6 +248,24 @@ const arrow = (points, options = {}) => {
     "stroke-dasharray": dash,
     "marker-end": head ? look.marker : undefined,
     "marker-start": tail ? look.marker : undefined,
+  });
+};
+
+// A decision or guard: a diamond with up to two centred lines.
+const diamond = (cx, cy, r, label, tone = "white") => {
+  el("path", {
+    d: `M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`,
+    fill: C.bg,
+    stroke: STROKES[tone].color,
+    "stroke-width": 2,
+  });
+  const lines = label.split("\n");
+  lines.forEach((line, index) => {
+    text(cx, cy + 5 + (index - (lines.length - 1) / 2) * 20, line, {
+      size: 14,
+      anchor: "middle",
+      font: PIXEL,
+    });
   });
 };
 

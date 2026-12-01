@@ -29,6 +29,8 @@ Three ideas organize the architecture. **Graph topology** defines the routes tha
 
 A gate may invoke narrower skills internally, yet it retains responsibility for accepting their output, validating the result, and returning one outcome. Internal execution can vary while validation and routing responsibility stay at this actor-like boundary, which does not imply an actor runtime.
 
+![A definition declares gates, guarded edges and a terminal guard; the router derives state from accepted handoffs and picks one legal edge; each gate wraps its skills and returns one outcome, which it persists as a durable handoff.](/images/reliable-agent-workflows-need-state-machines/01-durable-workflow-graph.webp)
+
 ## Guards determine which transition can run next
 
 A small coding graph makes the distinction concrete:
@@ -42,6 +44,8 @@ A small coding graph makes the distinction concrete:
 | Review | Outcome is `approved`, every required domain condition holds with fresh evidence, and no obligation remains open | Complete |
 
 The rows define the available topology, including the review-to-implementation repair cycle, while their guards give it state-machine behavior. The router evaluates freshness per artifact dependency: a new revision invalidates evidence only when its referenced artifact or dependency changed. After excluding stale evidence, the router evaluates the outgoing guards. A suggested route can explain intent, but it cannot create an edge or satisfy a guard.
+
+![The coding graph: Start, Planning, Implementation and Review joined by guarded edges, a blockers_found edge from Review back to Implementation, and a terminal guard in front of Complete.](/images/reliable-agent-workflows-need-state-machines/02-guarded-graph.webp)
 
 If no transition is eligible and the terminal guard is false, the router reports the missing or contradictory evidence. If several are eligible, the definition must provide mutually exclusive guards, precedence, or an explicit policy that serializes independent gates; otherwise routing stops as ambiguous. Revision and attempt identities distinguish repeated visits through a cycle.
 
@@ -71,7 +75,7 @@ Routing authority comes from the definition and guards, while accepted handoffs 
 
 Suppose `change-184` begins at revision `r1`: planning accepts a plan, implementation produces the first diff and passing tests, and its completed handoff records the implemented domain state. The invocation ends before review begins. On resume, the router confirms that the accepted implementation evidence still matches `r1` and follows the implementation-to-review transition.
 
-![An accepted handoff carries the run across an invocation boundary, so the router can recheck state and resume at review.](/images/reliable-agent-workflows-need-state-machines/resume-from-handoff.png)
+![An accepted handoff carries the run across an invocation boundary, so the router can recheck state and resume at review.](/images/reliable-agent-workflows-need-state-machines/03-resume-from-handoff.webp)
 
 Review finds that an update handler overwrites an existing optional field when the request omits it. The review gate completes, but its handoff records an in-scope blocker, so the guard routes the workflow back to implementation.
 
@@ -79,7 +83,7 @@ Implementation changes the handler to preserve the existing value when the optio
 
 When review approves `r2`, its handoff closes the review obligation for that revision. The terminal guard then verifies that the plan remains accepted, implementation and test evidence match `r2`, review evidence approves `r2`, and no blocker remains before the workflow enters `Complete`.
 
-![A blocker routes review back through implementation, while the terminal guard keeps completion unreachable until every obligation is current.](/images/reliable-agent-workflows-need-state-machines/repair-to-terminal-guard.png)
+![A blocker routes review back through implementation, while the terminal guard keeps completion unreachable until every obligation is current.](/images/reliable-agent-workflows-need-state-machines/04-repair-to-terminal-guard.webp)
 
 ## Make the minimum graph contract the multi-step default
 

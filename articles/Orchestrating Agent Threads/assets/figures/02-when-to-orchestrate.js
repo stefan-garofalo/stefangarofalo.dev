@@ -17,8 +17,20 @@ for (const quadrant of quadrants) {
   const y = top + quadrant.row * cell.h;
   if (quadrant.lead) {
     // Dither rises from the floor of the cell, leaving the words on black.
-    el("rect", { x: x + 2, y: y + cell.h - 64, width: cell.w - 4, height: 32, fill: "url(#d-accent-2)" });
-    el("rect", { x: x + 2, y: y + cell.h - 32, width: cell.w - 4, height: 30, fill: "url(#d-accent-4)" });
+    el("rect", {
+      x: x + 2,
+      y: y + cell.h - 64,
+      width: cell.w - 4,
+      height: 32,
+      fill: "url(#d-accent-2)",
+    });
+    el("rect", {
+      x: x + 2,
+      y: y + cell.h - 32,
+      width: cell.w - 4,
+      height: 30,
+      fill: "url(#d-accent-4)",
+    });
   }
   el("rect", {
     x,
@@ -43,14 +55,26 @@ for (const quadrant of quadrants) {
 }
 
 // Axes.
-arrow([[left, top + cell.h * 2 + 24], [left + cell.w * 2, top + cell.h * 2 + 24]], { tone: "dim" });
+arrow(
+  [
+    [left, top + cell.h * 2 + 24],
+    [left + cell.w * 2, top + cell.h * 2 + 24],
+  ],
+  { tone: "dim" },
+);
 text(left, top + cell.h * 2 + 56, "one scope", { size: 14, fill: C.muted });
 text(left + cell.w * 2, top + cell.h * 2 + 56, "many scopes, cross-dependent", {
   size: 14,
   fill: C.muted,
   anchor: "end",
 });
-arrow([[left - 24, top + cell.h * 2], [left - 24, top]], { tone: "dim" });
+arrow(
+  [
+    [left - 24, top + cell.h * 2],
+    [left - 24, top],
+  ],
+  { tone: "dim" },
+);
 text(left - 44, top + cell.h * 2, "small", { size: 14, fill: C.muted, anchor: "end" });
 text(left - 44, top + 14, "large", { size: 14, fill: C.muted, anchor: "end" });
 text(left - 44, top + cell.h + 6, "size", { size: 14, fill: C.text, anchor: "end", font: PIXEL });
@@ -73,7 +97,10 @@ text(left + 262, top + 112, "fork into a Track", { size: 13, fill: C.text, knock
 const notesX = 880;
 text(notesX, top + 6, "Rules that fail", { size: 18, font: PIXEL, fill: C.text });
 const failures = [
-  { rule: "count the PRs", why: "four one-line bumps beat\none cross-repo feature\nin a single thread" },
+  {
+    rule: "count the PRs",
+    why: "four one-line bumps beat\none cross-repo feature\nin a single thread",
+  },
   { rule: "ask if it fits\nin context", why: "models can't estimate\ntheir own context use" },
 ];
 failures.forEach((failure, index) => {

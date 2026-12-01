@@ -66,7 +66,7 @@ Suppose `change-184` begins at revision `r1`: planning accepts a plan, implement
 
 The invocation ends before review begins. On resume, the router confirms that the accepted implementation evidence still matches `r1` and follows the implementation-to-review transition.
 
-![An accepted handoff carries the run across an invocation boundary, so the router can recheck state and resume at review.](/images/reliable-agent-workflows-need-state-machines/resume-from-handoff.png)
+![An accepted handoff carries the run across an invocation boundary, so the router can recheck state and resume at review.](/images/reliable-agent-workflows-need-state-machines/03-resume-from-handoff.webp)
 
 The review gate completes, but its handoff records an in-scope blocker, so the guard routes the workflow back to implementation.
 
@@ -78,7 +78,7 @@ When review approves `r2`, its handoff closes the review obligation for that rev
 
 The terminal guard then verifies that the plan remains accepted, implementation and test evidence match `r2`, review evidence approves `r2`, and no blocker remains before the workflow enters `Complete`.
 
-![A blocker routes review back through implementation, while the terminal guard keeps completion unreachable until every obligation is current.](/images/reliable-agent-workflows-need-state-machines/repair-to-terminal-guard.png)
+![A blocker routes review back through implementation, while the terminal guard keeps completion unreachable until every obligation is current.](/images/reliable-agent-workflows-need-state-machines/04-repair-to-terminal-guard.webp)
 
 ## Make the minimum graph contract the multi-step default
 

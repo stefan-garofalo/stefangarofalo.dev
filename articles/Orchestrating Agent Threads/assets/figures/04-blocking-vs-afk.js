@@ -74,21 +74,26 @@ const panel = (top, heading, note, draw) => {
 };
 
 // Blocking.
-panel(116, "Blocking", "The Orchestrator asks web-app's question inline and waits for you.", (lane) => {
-  segment(lane(1), 0, 6, "work");
-  segment(lane(0), 6, 48, "block", "asks you inline, waits for the answer");
-  segment(lane(1), 6, 48, "wait", "question sent · blocked");
-  segment(lane(1), 49, 60, "work");
-  segment(lane(2), 0, 14, "work");
-  segment(lane(2), 14, 49, "wait", "ready #18 · unread");
-  segment(lane(2), 50, 60, "roll", "merge, deploy");
-  segment(lane(3), 0, 27, "work");
-  segment(lane(3), 27, 50, "wait", "ready #7 · unread");
-  segment(lane(3), 51, 60, "roll");
-  for (const minute of [48, 49, 50, 51]) {
-    tick(lane(0), minute);
-  }
-});
+panel(
+  116,
+  "Blocking",
+  "The Orchestrator asks web-app's question inline and waits for you.",
+  (lane) => {
+    segment(lane(1), 0, 6, "work");
+    segment(lane(0), 6, 48, "block", "asks you inline, waits for the answer");
+    segment(lane(1), 6, 48, "wait", "question sent · blocked");
+    segment(lane(1), 49, 60, "work");
+    segment(lane(2), 0, 14, "work");
+    segment(lane(2), 14, 49, "wait", "ready #18 · unread");
+    segment(lane(2), 50, 60, "roll", "merge, deploy");
+    segment(lane(3), 0, 27, "work");
+    segment(lane(3), 27, 50, "wait", "ready #7 · unread");
+    segment(lane(3), 51, 60, "roll");
+    for (const minute of [48, 49, 50, 51]) {
+      tick(lane(0), minute);
+    }
+  },
+);
 
 // AFK.
 panel(430, "AFK loop", "The question becomes N1 in Needs you. Only web-app waits.", (lane) => {
@@ -112,7 +117,14 @@ panel(430, "AFK loop", "The question becomes N1 in Needs you. Only web-app waits
 const axisY = 720;
 el("line", { x1: x0, x2: x1, y1: axisY, y2: axisY, stroke: C.dim, "stroke-width": 2 });
 for (let minute = 0; minute <= minutes; minute += 10) {
-  el("line", { x1: at(minute), x2: at(minute), y1: axisY, y2: axisY + 8, stroke: C.dim, "stroke-width": 2 });
+  el("line", {
+    x1: at(minute),
+    x2: at(minute),
+    y1: axisY,
+    y2: axisY + 8,
+    stroke: C.dim,
+    "stroke-width": 2,
+  });
   text(at(minute), axisY + 28, minute === minutes ? "60 min" : String(minute), {
     size: 13,
     fill: C.muted,
@@ -121,11 +133,22 @@ for (let minute = 0; minute <= minutes; minute += 10) {
 }
 const swatch = (kind) => (x, y) => {
   const look = SEGMENT[kind];
-  el("rect", { x, y: y - 8, width: 20, height: 16, fill: look.fill, stroke: look.stroke, "stroke-width": 1.5 });
+  el("rect", {
+    x,
+    y: y - 8,
+    width: 20,
+    height: 16,
+    fill: look.fill,
+    stroke: look.stroke,
+    "stroke-width": 1.5,
+  });
 };
 legend(48, 776, [
   { swatch: swatch("work"), label: "Track working" },
   { swatch: swatch("wait"), label: "waiting" },
   { swatch: swatch("roll"), label: "merge and rollout" },
-  { swatch: (x, y) => el("rect", { x: x + 6, y: y - 8, width: 7, height: 16, fill: C.accent }), label: "one short turn" },
+  {
+    swatch: (x, y) => el("rect", { x: x + 6, y: y - 8, width: 7, height: 16, fill: C.accent }),
+    label: "one short turn",
+  },
 ]);
